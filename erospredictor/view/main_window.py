@@ -671,7 +671,7 @@ class MainWindow(QMainWindow):
         from services.champion_traits import TraitLibrary, DATA
         paths = (DATA / "champion_trait_basics.json", DATA / "champion_trait_observations.json",
                  DATA / "champion_mobility_profiles.json", DATA / "champion_control_profiles.json",
-                 DATA / "champion_damage_shape_profiles.json", DATA / "champion_health_damage_profiles.json")
+                 DATA / "champion_damage_shape_profiles.json", DATA / "champion_health_damage_profiles.json", DATA / "champion_poke_engage_profiles.json")
         stamp = tuple(path.stat().st_mtime_ns if path.exists() else None for path in paths)
         cached = self._trait_library_cache
         if cached is None or cached[0] != stamp:
@@ -1112,9 +1112,23 @@ class MainWindow(QMainWindow):
             bottom = f"border-bottom: 2px solid {frame_color};"
             left = f"border-left: 2px solid {frame_color};"
             right = f"border-right: 2px solid {frame_color};"
+            blind = []
+            if rec.get("blind") is not None:
+                from services.blind_pick import risk_badges
+                for caption, tint in risk_badges(rec["blind"]):
+                    text = escape(caption)
+                    if caption.startswith("Lane"):
+                        text = f"<span style='font-size: 10px; background-color: #26364B;'><b><u>{text}</u></b></span>"
+                    blind.append(f"<span style='color: {tint};'>{text}</span>")
+            has_counterpick |= bool(blind)
+            blind_line = " · ".join(blind) or "&nbsp;"
+            wide_tags = bool(rec.get("experimental_badges") and self.chk_traits.isChecked() and not blind)
+            span = "rowspan='2'" if wide_tags else ""
+            cell_frame = top if wide_tags else frame
+            padding = "8px 8px 0px 8px" if wide_tags else "8px"
             html += f"<tr bgcolor='{row_color}'>"
-            html += f"<td width='45' rowspan='2' valign='top' style='width: 45px; padding:8px; {frame} {left}'><img src='assets/icons/{cid}.png' width='38' height='38' style='border-radius: 6px;'></td>"
-            html += (f"<td style='font-size: 18px; font-weight: bold; text-align: left; padding:8px 8px 0px 8px; {top}'>"
+            html += f"<td width='45' {span} valign='top' style='width: 45px; padding:8px; {frame} {left}'><img src='assets/icons/{cid}.png' width='38' height='38' style='border-radius: 6px;'></td>"
+            html += (f"<td style='font-size: 18px; font-weight: bold; text-align: left; padding:{padding}; {cell_frame}'>"
                      f"<a href='champion:{cid}' style='color: {name_color}; text-decoration: none;'>{name}</a>")
             details = []
             if rec.get("experimental_badges") and self.chk_traits.isChecked():
@@ -1144,23 +1158,17 @@ class MainWindow(QMainWindow):
                     details.append(f"<span style='color: #CDD6E5;'>{summary}</span>")
                 elif marker == "good":
                     details.append("<span style='color: #FFD166;'>★</span>")
+            if not wide_tags:
+                html += "<br><span style='font-size:10px;'>" + (" · ".join(details) or "&nbsp;") + "</span>"
             html += "</td>"
-            blind = []
-            if rec.get("blind") is not None:
-                from services.blind_pick import risk_badges
-                for caption, tint in risk_badges(rec["blind"]):
-                    text = escape(caption)
-                    if caption.startswith("Lane"):
-                        text = f"<span style='font-size: 10px; background-color: #26364B;'><b><u>{text}</u></b></span>"
-                    blind.append(f"<span style='color: {tint};'>{text}</span>")
-            has_counterpick |= bool(blind)
-            blind_line = " · ".join(blind) or "&nbsp;"
             delta = rec.get("candidate_delta_pp")
             gain = (f" <span style='font-size: 12px; color: {self._effect_color(delta)};'>"
                     f"{delta:+.2f}%</span>" if isinstance(delta, (int, float)) else "")
-            html += (f"<td valign='top' width='220' style='font-size: 18px; color: {color}; font-weight: bold; text-align: right; white-space: nowrap; padding:8px 8px 0px 8px; {top} {right}'>"
-                     f"{wr:.2f}%{gain}" + (f"<br><span style='font-size: 10px; font-weight: normal;'>{blind_line}</span>" if blind else "") + "</td>")
-            html += f"</tr><tr bgcolor='{row_color}'><td colspan='2' style='font-size:10px; padding:0px 8px 8px 8px; {bottom} {right}'>" + (" · ".join(details) or "&nbsp;") + "</td></tr>"
+            html += (f"<td valign='top' width='220' style='font-size: 18px; color: {color}; font-weight: bold; text-align: right; white-space: nowrap; padding:{padding}; {cell_frame} {right}'>"
+                     f"{wr:.2f}%{gain}" + (f"<br><span style='font-size: 10px; font-weight: normal;'>{blind_line}</span>" if not wide_tags else "") + "</td>")
+            html += "</tr>"
+            if wide_tags:
+                html += f"<tr bgcolor='{row_color}'><td colspan='2' style='font-size:10px; padding:0px 8px 8px 8px; {bottom} {right}'>" + (" · ".join(details) or "&nbsp;") + "</td></tr>"
         html += "</table>"
         self.lbl_recommend.setText(html)
         self.lbl_counterpick.setText(f"{len(self._last_recommendations)} ajánlás" +

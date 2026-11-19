@@ -29,7 +29,7 @@ LABELS = {"frontline": "Frontline", "engage": "Engage",
           "aoe_damage": "Területi sebzés", "single_target_damage": "Egycélpontos sebzés"}
 # Reviewable starting points only. Empty fields remain unknown.
 PRESETS = {
-    "Tank": {"frontline": 4, "engage": 3, "peel": 3, "range": 1},
+    "Tank": {"frontline": 4, "peel": 3, "range": 1},
     "Fighter": {"frontline": 3, "sustained": 4, "range": 1},
     "Assassin": {"burst": 4, "range": 2, "frontline": 1},
     "Mage": {"burst": 3, "waveclear": 4, "range": 4},
@@ -118,7 +118,7 @@ def export_observations(db, patches, path, tiers=None, region=None, report=None)
 
 
 class TraitLibrary:
-    def __init__(self, basics=None, observations=None, overrides=None, capabilities=None, control_profiles=None, damage_shapes=None, health_damage=None):
+    def __init__(self, basics=None, observations=None, overrides=None, capabilities=None, control_profiles=None, damage_shapes=None, health_damage=None, poke_engage=None):
         self.basics = basics if basics is not None else read_document(DATA / "champion_trait_basics.json")
         self.observations = observations if observations is not None else read_document(DATA / "champion_trait_observations.json")
         if overrides is None:
@@ -129,6 +129,7 @@ class TraitLibrary:
         self.control_profiles = control_profiles if control_profiles is not None else read_document(DATA / "champion_control_profiles.json")
         self.damage_shapes = damage_shapes if damage_shapes is not None else read_document(DATA / "champion_damage_shape_profiles.json")
         self.health_damage = health_damage if health_damage is not None else read_document(DATA / "champion_health_damage_profiles.json")
+        self.poke_engage = poke_engage if poke_engage is not None else read_document(DATA / "champion_poke_engage_profiles.json")
         self.enemy_riots = ()
         self._reference_teams = {}
         self.patches = sorted(set(self.observations.get("patches", [])), key=lambda p: tuple(map(int, p.split("."))))[-5:]
@@ -215,6 +216,16 @@ class TraitLibrary:
                     values[key] = value
                     sources[key] = (f"Kísérleti sebzéspotenciál · {self.damage_shapes.get('patch', '?')} · "
                         f"{shape.get('reason', '')} · {shape.get('source', '')}; nem mért AoE/ST arány")
+        reviewed = self.poke_engage.get("champions", {}).get(str(riot), {})
+        if name and reviewed.get("name") == name:
+            for key in ("poke", "engage"):
+                value = reviewed.get("values", {}).get(key)
+                if value is None:
+                    values.pop(key, None)
+                    sources[key] = "Needs review"
+                elif finite(value) and 1 <= value <= 5:
+                    values[key] = value
+                    sources[key] = reviewed.get("reason", "") + " · " + reviewed.get("source", "")
         health = self.health_damage.get("champions", {}).get(str(riot), {})
         if name and health.get("name") == name:
             for key, score in health.get("values", {}).items():
@@ -524,7 +535,7 @@ def display_candidates(candidates, profiles, team=False):
         or item.get("key") == "team_sustain" and item.get("tone") == "negative"
         or not team and item.get("parents")
         or (item.get("key") in cc_keys or cc_keys.intersection(item.get("parents", [])))
-           and (not observed_cc or item.get("tone") == "negative"))]
+           and item.get("key") != "wombo_combo" and (not observed_cc or item.get("tone") == "negative"))]
 
 
 def _balanced_tags(candidates, team=False):

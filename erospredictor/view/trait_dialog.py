@@ -217,6 +217,29 @@ class TraitDialog(QDialog):
         self.role.currentIndexChanged.connect(self.refresh_health_table)
         tabs.addTab(health_page, "% HP damage")
         self.refresh_health_table()
+        poke_page = QWidget()
+        poke_layout = QVBoxLayout(poke_page)
+        note = QLabel("Poke: safe repeatable harassment · Engage: fight initiation · 1 = absent, 5 = exceptional")
+        note.setWordWrap(True)
+        poke_layout.addWidget(note)
+        self.poke_engage_table = QTableWidget(0, 4)
+        self.poke_engage_table.setHorizontalHeaderLabels(["Hős", "Poke", "Engage", "Besorolás"])
+        self.poke_engage_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.poke_engage_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.poke_engage_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        self.poke_engage_table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
+        self.poke_engage_table.setStyleSheet(self.mobility_table.styleSheet())
+        poke_layout.addWidget(self.poke_engage_table)
+        self.poke_engage_evidence = QTextEdit()
+        self.poke_engage_evidence.setReadOnly(True)
+        self.poke_engage_evidence.setMaximumHeight(190)
+        self.poke_engage_evidence.setStyleSheet(self.control_evidence.styleSheet())
+        poke_layout.addWidget(self.poke_engage_evidence)
+        self.poke_engage_table.currentCellChanged.connect(lambda row,*_: self.show_poke_engage_evidence(row))
+        self.poke_engage_table.cellDoubleClicked.connect(lambda row,_col:self.edit_poke_engage_row(row,tabs))
+        self.role.currentIndexChanged.connect(self.refresh_poke_engage_table)
+        tabs.addTab(poke_page,"Poke / Engage")
+        self.refresh_poke_engage_table()
         review = QTextEdit()
         review.setReadOnly(True)
         review.setPlainText("Needs review — saved for your next pass\n\n" + "\n\n".join(
@@ -454,6 +477,46 @@ class TraitDialog(QDialog):
 
     def edit_health_row(self, row, tabs):
         item = self.health_table.item(row, 0)
+        if item:
+            self.champion.setCurrentIndex(self.champion.findData(item.data(Qt.ItemDataRole.UserRole)))
+            tabs.setCurrentIndex(2)
+
+
+    def refresh_poke_engage_table(self):
+        table=self.poke_engage_table
+        table.setSortingEnabled(False)
+        table.setRowCount(self.champion.count())
+        for row in range(self.champion.count()):
+            riot=self.champion.itemData(row)
+            profile=self.library.profile(riot,self.role.currentIndex(),self.tier)
+            review=self.library.poke_engage.get('champions',{}).get(str(riot),{})
+            status='Felhasználói pontosítás' if review.get('status')=='user_confirmed' else 'Kísérleti képességprofil'
+            if any(profile['sources'].get(key)=='kézzel megadott' for key in ('poke','engage')):status='Helyi felülírás'
+            texts=[self.champion.itemText(row)]+[f"{profile['values'][key]:g}/5" if key in profile['values'] else '—' for key in ('poke','engage')]+[status]
+            for col,text in enumerate(texts):
+                item=QTableWidgetItem(text)
+                item.setData(Qt.ItemDataRole.UserRole,riot)
+                item.setToolTip('Ability-based poke / initiation')
+                table.setItem(row,col,item)
+        table.setSortingEnabled(True)
+        table.sortItems(0)
+        if table.rowCount():table.setCurrentCell(0,0);self.show_poke_engage_evidence(0)
+
+    def show_poke_engage_evidence(self,row):
+        item=self.poke_engage_table.item(row,0)
+        if item is None:return
+        review=self.library.poke_engage.get('champions',{}).get(str(item.data(Qt.ItemDataRole.UserRole)),{})
+        import re
+        text=review.get('reason','')+'\n'+review.get('source','')+'\n\nOriginal Riot tooltip (English)\n'+'\n'.join(
+            f"{slot}: {spell['name']} · CD {spell['cooldown']} · raw cast-range {spell['raw_cast_range']}\n"+re.sub('<[^>]+>',' ',spell['description']) for slot,spell in review.get('spells',{}).items())
+        text+='\n\nClient delivery data (raw)\nRaw ranges may be global/self-cast placeholders; missing speed is unknown.\n'+(review.get('client_source') or '')
+        for slot,evidence in review.get('client_delivery',{}).items():
+            for variant in evidence.get('variants',[]):
+                text+=f"\n{slot}: {variant['entry'].split('/')[-1]} · {variant['collision']} · speed {variant['missile_speed_fields'] or 'not exposed'} · cast {variant['cast_time']}"
+        self.poke_engage_evidence.setPlainText(text)
+
+    def edit_poke_engage_row(self,row,tabs):
+        item=self.poke_engage_table.item(row,0)
         if item:
             self.champion.setCurrentIndex(self.champion.findData(item.data(Qt.ItemDataRole.UserRole)))
             tabs.setCurrentIndex(2)
