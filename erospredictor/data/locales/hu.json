@@ -1220,5 +1220,9 @@
   "End-of-match maximum HP": "Meccsvégi maximális HP",
   "End-of-match HP above base estimate": "Meccsvégi HP a becsült alapérték felett",
   "End-of-match mean maximum HP: ": "Átlagos meccsvégi maximális HP: ",
-  ". Descriptive, game-length dependent.": ". Leíró adat, függ a meccshossztól."
+  ". Descriptive, game-length dependent.": ". Leíró adat, függ a meccshossztól.",
+  "High % HP damage": "Sok %-HP sebzés",
+  "Measured end-of-match HP bands: ": "Mért meccsvégi HP-sávok: ",
+  "Measured HP-stacking opponents + low direct % HP damage": "Mért HP-stackelő ellenfelek + kevés közvetlen %-HP sebzés",
+  "Multiple measured HP stackers + strong direct % HP damage": "Több mért HP-stacker + erős közvetlen %-HP sebzés"
 }

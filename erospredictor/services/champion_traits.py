@@ -223,11 +223,13 @@ class TraitLibrary:
                 f"n={durability['samples']}; " + ("legacy healing estimate; " if durability["estimated"] else "measured rates; ")
                 + "; ".join(f"{caption}: {durability['rates'][key]:.1f}/min" for key,caption in (("mitigated_per_min", "Mitigation"), ("taken_per_min", "Damage taken"), ("self_heal_per_min", "Self-healing")))
                 + ". Not a direct survivability measurement.")
-        hp, hp_n = measured.get("hp_end_max", (0, 0))
-        high, high_n = measured.get("hp_end_high", (0, 0))
-        if hp_n >= 100 and hp_n == high_n:
-            values["hp_stacking"] = 1+4*high/high_n
-            sources["hp_stacking"] = f"End-of-match mean maximum HP: {hp/hp_n:.0f}; n={hp_n}; 4500+ HP: {high/high_n:.0%}. Descriptive, game-length dependent."
+        from services.hp_stacker import rating
+        hp_score = rating(measured)
+        if hp_score is not None:
+            values["hp_stacking"] = hp_score
+            sources["hp_stacking"] = "Measured end-of-match HP bands: " + "; ".join(
+                f"{caption}: {measured.get(key, [0,0])[0]:g}/{measured.get(key, [0,0])[1]}"
+                for key,caption in (("hp_end_3500","3500+"),("hp_end_4000","4000+"),("hp_end_high","4500+")))
         damage_details = {}
         for key, kind in dict(DAMAGE_KEYS, overall_damage="overall").items():
             rate = damage_rate(measured, kind)
@@ -537,9 +539,10 @@ def composition_summary(library, picks, tier="MIXED", distributions=None):
                        extreme=abs(tag["delta"]) >= 1 and tag["deviation"] >= 1.5)
                   for tag in result["tags"]]
     profiles = [library.profile(riot, role, tier) for riot, role in picks]
-    from services.hp_stacker import deficit
+    from services.hp_stacker import deficit, filter_tags
     candidates += deficit(library, profiles, tier)
     candidates += combinations(team_summary(profiles), len(picks))
+    candidates = filter_tags(library, candidates, tier, team=True)
     return dict(result, tags=_balanced_tags(candidates, team=True))
 
 
@@ -585,7 +588,8 @@ def recommendation_badges(library, riot, role, tier, distributions=None):
                            "measured": profile.get("evidence", {}).get(key) == "measured",
                            "tooltip": f"{value:.2f}/5 · {profile['sources'].get(key, 'kísérleti profil')}"})
     candidates += combinations(team_summary([profile]))
-    return _balanced_tags(candidates)
+    from services.hp_stacker import filter_tags
+    return _balanced_tags(filter_tags(library, candidates, tier))
 
 
 def recommendation_team_digest(library, picks, tier, distributions=None):
@@ -618,9 +622,10 @@ def recommendation_team_digest(library, picks, tier, distributions=None):
                                "tooltip": summary[key].get("detail", ""),
                                "measured": summary[key].get("measured", False),
                                "score": score, "priority": abs(score-3), "extreme": score >= 4.5 or score <= 1.5})
-    from services.hp_stacker import deficit
+    from services.hp_stacker import deficit, filter_tags
     candidates += deficit(library, profiles, tier)
     candidates += combinations(summary, len(picks))
+    candidates = filter_tags(library, candidates, tier, team=True)
     selected = _balanced_tags(candidates, team=True)
     return {"character": [tag["label"] for tag in selected if tag["tone"] != "negative"],
             "needs": [tag["label"] for tag in selected if tag["tone"] == "negative"],

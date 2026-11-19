@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from services.hp_stacker import attach, extreme, selected, deficit
+from services.hp_stacker import attach, extreme, selected, deficit, rating, relevant, filter_tags
 from services.champion_traits import TraitLibrary
 
 class HPStackerTests(unittest.TestCase):
@@ -48,3 +48,70 @@ class HPStackerTests(unittest.TestCase):
         riot.rate_limiter.call.side_effect=RuntimeError('timeline unavailable')
         with patch('services.hp_stacker.selected',return_value=True):
             self.assertIsNotNone(riot.get_match_data('EUW1_123'))
+
+
+class HPBandTests(unittest.TestCase):
+    def metrics(self, low=0, middle=0, high=0, n=100):
+        return dict(hp_end_3500=[low,n], hp_end_4000=[middle,n], hp_end_high=[high,n])
+
+    def test_lower_bands_are_capped_and_insufficient_data_unknown(self):
+        self.assertEqual(rating(self.metrics(100)),2)
+        self.assertEqual(rating(self.metrics(100,100)),3)
+        self.assertEqual(rating(self.metrics(100,100,60)),4)
+        self.assertEqual(rating(self.metrics(100,100,85)),5)
+        self.assertEqual(rating(self.metrics(59)),1)
+        self.assertIsNone(rating(self.metrics(99,99,99,n=99)))
+        self.assertIsNone(rating({'hp_end_high':[0,100]}))
+        self.assertEqual(rating({'hp_end_high':[100,100]}),5)
+
+    def test_exact_enemy_combinations_include_higher_scores(self):
+        for scores in ([4],[5],[3,3],[3,4],[2,2,2],[2,3,2]):
+            self.assertTrue(relevant(scores),scores)
+        for scores in ([],[1]*5,[2],[3],[2,2],[3,2],[3,1,1,1,1]):
+            self.assertFalse(relevant(scores),scores)
+
+    def library(self, enemies):
+        rows=[dict(champion=i,role=0,tier='GOLD',patch='16.22',metrics=self.metrics(*bands))
+              for i,bands in enumerate(enemies,1)]
+        return TraitLibrary(basics={},observations={'patches':['16.22'],'rows':rows},overrides={}).for_opponents(range(1,len(rows)+1))
+
+    def test_positive_requires_multiple_and_enough_damage_no_contradiction(self):
+        strong=[{'values':{'percent_health':5}}]+[{'values':{'percent_health':1}}]*4
+        weak=[{'values':{'percent_health':1}}]*5
+        one=self.library([(100,100,100)])
+        two=self.library([(100,100,0),(100,100,0)])
+        self.assertEqual(deficit(one,strong,'GOLD'),[])
+        tags=deficit(two,strong,'GOLD')
+        self.assertEqual([t['tone'] for t in tags],['positive'])
+        self.assertEqual([t['tone'] for t in deficit(two,weak,'GOLD')],['negative'])
+        self.assertEqual(deficit(two,[{'values':{}}]*5,'GOLD'),[])
+        self.assertEqual(deficit(self.library([(100,100,0),(100,0,0)]),weak,'GOLD'),[])
+        raw=[dict(key='percent_health'),dict(key='tank_shred',parents=['percent_health','sustained'])]
+        self.assertEqual(filter_tags(self.library([]),raw,'GOLD'),[])
+        self.assertEqual(filter_tags(two,raw,'GOLD',team=True),raw[1:])
+        self.assertEqual(filter_tags(two,tags,'GOLD',team=True),tags)
+
+
+    def test_ui_tag_paths_do_not_bypass_enemy_gate(self):
+        from services.champion_traits import recommendation_badges, composition_summary, recommendation_team_digest
+        library=self.library([(100,100,0),(100,100,0)])
+        library.basics={'champions':{'887':{'name':'Gwen','tags':['Fighter']}}}
+        unknown=library.for_opponents([])
+        for tag in recommendation_badges(unknown,'887',0,'GOLD'):
+            self.assertNotEqual(tag['key'],'percent_health')
+            self.assertNotIn('percent_health',tag.get('parents',[]))
+        self.assertFalse(any(tag['key']=='percent_health' for tag in composition_summary(unknown,[('887',0)],'GOLD')['tags']))
+        positive=composition_summary(library,[('887',0)],'GOLD')['tags']
+        self.assertEqual([tag['tone'] for tag in positive if tag['key']=='percent_health'],['positive'])
+        digest=recommendation_team_digest(library,[('887',0)],'GOLD')
+        self.assertTrue(any(tag['key']=='percent_health' for tag in digest['character_tags']))
+        self.assertFalse(any(tag['key']=='percent_health' for tag in digest['need_tags']))
+
+    def test_collection_band_boundaries(self):
+        for health, expected in [(3499,(0,0,0)),(3500,(1,0,0)),(3999,(1,0,0)),(4000,(1,1,0)),(4499,(1,1,0)),(4500,(1,1,1))]:
+            data={'trait_observations':[dict(champion=1,role=0,metrics={})]}
+            info={'participants':[dict(participantId=1,championId=1,teamPosition='TOP')]}
+            frame=dict(timestamp=1000000,participantFrames={'1':dict(participantId=1,level=10,championStats={'healthMax':health})})
+            attach(data,info,{'info':{'frames':[frame]}})
+            metrics=data['trait_observations'][0]['metrics']
+            self.assertEqual(tuple(metrics[key][0] for key in ('hp_end_3500','hp_end_4000','hp_end_high')),expected)

@@ -1220,5 +1220,9 @@
   "End-of-match maximum HP": "End-of-match maximum HP",
   "End-of-match HP above base estimate": "End-of-match HP above base estimate",
   "End-of-match mean maximum HP: ": "End-of-match mean maximum HP: ",
-  ". Descriptive, game-length dependent.": ". Descriptive, game-length dependent."
+  ". Descriptive, game-length dependent.": ". Descriptive, game-length dependent.",
+  "High % HP damage": "High % HP damage",
+  "Measured end-of-match HP bands: ": "Measured end-of-match HP bands: ",
+  "Measured HP-stacking opponents + low direct % HP damage": "Measured HP-stacking opponents + low direct % HP damage",
+  "Multiple measured HP stackers + strong direct % HP damage": "Multiple measured HP stackers + strong direct % HP damage"
 }
