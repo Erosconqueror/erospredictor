@@ -1087,7 +1087,7 @@ class MainWindow(QMainWindow):
 
     def _render_recommendation_rows(self):
         id_name = {v: k for k, v in self.name_map.items()}
-        html = "<table width='100%' cellspacing='0' cellpadding='8' align='center' style='margin-top: 21px;'>"
+        html = "<table width='100%' cellspacing='0' cellpadding='0' align='center' style='margin-top: 21px;'>"
         colors = ["#323242", "#2C2C3A", "#262632", "#20202A", "#1A1A22"]
         has_counterpick = False
         for i, rec in enumerate(self._last_recommendations):
@@ -1108,11 +1108,13 @@ class MainWindow(QMainWindow):
                            tag_colors["played"] if "played" in tags or marker == "played" else None)
             frame_color = frame_color or "transparent"
             frame = f"border-top: 2px solid {frame_color}; border-bottom: 2px solid {frame_color};"
+            top = f"border-top: 2px solid {frame_color};"
+            bottom = f"border-bottom: 2px solid {frame_color};"
             left = f"border-left: 2px solid {frame_color};"
             right = f"border-right: 2px solid {frame_color};"
             html += f"<tr bgcolor='{row_color}'>"
-            html += f"<td valign='top' style='width: 45px; {frame} {left}'><img src='assets/icons/{cid}.png' width='38' height='38' style='border-radius: 6px;'></td>"
-            html += (f"<td style='font-size: 18px; font-weight: bold; text-align: left; {frame}'>"
+            html += f"<td width='45' rowspan='2' valign='top' style='width: 45px; padding:8px; {frame} {left}'><img src='assets/icons/{cid}.png' width='38' height='38' style='border-radius: 6px;'></td>"
+            html += (f"<td style='font-size: 18px; font-weight: bold; text-align: left; padding:8px 8px 0px 8px; {top}'>"
                      f"<a href='champion:{cid}' style='color: {name_color}; text-decoration: none;'>{name}</a>")
             details = []
             if rec.get("experimental_badges") and self.chk_traits.isChecked():
@@ -1142,7 +1144,6 @@ class MainWindow(QMainWindow):
                     details.append(f"<span style='color: #CDD6E5;'>{summary}</span>")
                 elif marker == "good":
                     details.append("<span style='color: #FFD166;'>★</span>")
-            html += "<br><span style='font-size: 10px;'>" + (" · ".join(details) or "&nbsp;") + "</span>"
             html += "</td>"
             blind = []
             if rec.get("blind") is not None:
@@ -1157,9 +1158,9 @@ class MainWindow(QMainWindow):
             delta = rec.get("candidate_delta_pp")
             gain = (f" <span style='font-size: 12px; color: {self._effect_color(delta)};'>"
                     f"{delta:+.2f}%</span>" if isinstance(delta, (int, float)) else "")
-            html += (f"<td valign='top' width='220' style='font-size: 18px; color: {color}; font-weight: bold; text-align: right; white-space: nowrap; {frame} {right}'>"
-                     f"{wr:.2f}%{gain}<br><span style='font-size: 10px; font-weight: normal;'>{blind_line}</span></td>")
-            html += "</tr>"
+            html += (f"<td valign='top' width='220' style='font-size: 18px; color: {color}; font-weight: bold; text-align: right; white-space: nowrap; padding:8px 8px 0px 8px; {top} {right}'>"
+                     f"{wr:.2f}%{gain}" + (f"<br><span style='font-size: 10px; font-weight: normal;'>{blind_line}</span>" if blind else "") + "</td>")
+            html += f"</tr><tr bgcolor='{row_color}'><td colspan='2' style='font-size:10px; padding:0px 8px 8px 8px; {bottom} {right}'>" + (" · ".join(details) or "&nbsp;") + "</td></tr>"
         html += "</table>"
         self.lbl_recommend.setText(html)
         self.lbl_counterpick.setText(f"{len(self._last_recommendations)} ajánlás" +
