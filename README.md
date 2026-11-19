@@ -625,6 +625,24 @@ határ **3000**. A laza lista küszöbe továbbra is **0,05%**.
 
 ## Kísérleti hősprofilok és csapatelemzés
 
+A **Csapatelemzés → CC és follow-up lista** az összes telepített hőst mutatja,
+rendezhető CC-erő / hard / soft / alkalmazhatóság / follow-up értékekkel.
+A sor kiválasztásakor alul az indoklás, forrás, képességszintenkénti alap-CD
+és a spell időparaméterei látszanak. A Data Dragon feloldatlan változóiból
+nem gyártunk kitalált CC-másodperceket; a spell ideje lehet saját buff ideje is.
+Dupla kattintás a meglévő helyi profil szerkesztőjére visz. A teljes alaplista
+`data/champion_control_profiles.json`, 16.22.1 képességadatokkal és hashsel.
+Az 1–5-ös pontok kézi, kísérleti képességértékelések; az összesített CC-erő
+kezdőpontja a hard/soft pontokból készül, a felhasználói pontosítás elsőbbséget élvez.
+Az alkalmazhatóság magas pontja könnyebb célba juttatást jelent. A follow-up
+az elérhető kontroll mellé a társak kezdeményezése után kijuttatható sebzést
+is figyelembe veszi, ezért CC nélküli hősnek is lehet magas follow-upja.
+Formák, fegyverek, stackek, előkészítés és cooldown korlátozhatják a hozzáférést;
+a lista nem állítja, hogy egy képesség éppen kész van. Sylas/Viego alapkit szerint
+szerepel, Yasuo saját 3,5 follow-upja mellett az R feldobásfeltétele külön jelölt.
+Sem az adatfájl, sem a lista nem igényel új scraper-kérést vagy modellinferen­ciát;
+a winrate-et nem módosítja. Új, még nem értékelt hősnél nincs osztályból kitalált CC.
+
 Későbbi ötlet: külön 1–5-ös képességalapú AoE és egycélpontos sebzéspotenciál,
 a sebzés mennyiségével és ismételhetőségével. Még nincs implementálva.
 A fizikai/mágikus sebzés hiányát csak csapatösszegzés jelzi, egyéni hőscímke nem.

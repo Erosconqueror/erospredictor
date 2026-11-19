@@ -3,7 +3,7 @@
 from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTabWidget, QWidget,
     QLabel, QGridLayout, QProgressBar, QComboBox, QPushButton, QScrollArea,
     QDoubleSpinBox, QFormLayout, QCheckBox, QTableWidget, QTableWidgetItem,
-    QAbstractItemView, QHeaderView)
+    QAbstractItemView, QHeaderView, QTextEdit)
 from PyQt6.QtCore import Qt
 from services.champion_traits import LABELS, team_summary
 from services.update_progress import atomic_json
@@ -144,6 +144,29 @@ class TraitDialog(QDialog):
         tabs.addTab(self.mobility_table, "Mobilitáslista")
         self.role.currentIndexChanged.connect(self.refresh_mobility_table)
         self.refresh_mobility_table()
+        control_page = QWidget()
+        control_layout = QVBoxLayout(control_page)
+        control_note = QLabel("1 = nincs/alig · 5 = kiemelkedő · Alkalmazhatóság: magasabb = könnyebben célba juttatható")
+        control_note.setWordWrap(True)
+        control_layout.addWidget(control_note)
+        self.control_table = QTableWidget(0, 7)
+        self.control_table.setHorizontalHeaderLabels(["Hős", "CC-erő", "Hard CC", "Soft CC", "Alkalmazhatóság", "Follow-up", "Besorolás"])
+        self.control_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.control_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.control_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        self.control_table.horizontalHeader().setSectionResizeMode(6, QHeaderView.ResizeMode.Stretch)
+        self.control_table.setStyleSheet(self.mobility_table.styleSheet())
+        control_layout.addWidget(self.control_table)
+        self.control_evidence = QTextEdit()
+        self.control_evidence.setReadOnly(True)
+        self.control_evidence.setMaximumHeight(155)
+        self.control_evidence.setStyleSheet("background:#20202A; color:#E0E0E0;")
+        control_layout.addWidget(self.control_evidence)
+        self.control_table.currentCellChanged.connect(lambda row, *_: self.show_control_evidence(row))
+        self.control_table.cellDoubleClicked.connect(lambda row, _col: self.edit_control_row(row, tabs))
+        self.role.currentIndexChanged.connect(self.refresh_control_table)
+        tabs.addTab(control_page, "CC és follow-up lista")
+        self.refresh_control_table()
         self.load_profile()
         if champion_id in inverse:
             self.champion.setCurrentIndex(self.champion.findData(inverse[champion_id]))
@@ -217,6 +240,54 @@ class TraitDialog(QDialog):
             bar.setToolTip("Mért átlag az öt patch érvényes mintáiból; a sáv megjelenítési skálája kísérleti. Nem hőserő vagy winrate-módosító.")
             self.metric_layout.addRow(caption, bar)
 
+    def refresh_control_table(self):
+        table = self.control_table
+        table.setSortingEnabled(False)
+        table.setRowCount(self.champion.count())
+        keys = ("cc", "hard_cc", "soft_cc", "cc_access", "follow_up")
+        for row in range(self.champion.count()):
+            riot = self.champion.itemData(row)
+            profile = self.library.profile(riot, self.role.currentIndex(), self.tier)
+            review = self.library.control_profiles.get("champions", {}).get(str(riot), {})
+            status = "Egyeztetésre vár" if review.get("status") == "pending_user" else "Kísérleti képességprofil"
+            if not review:
+                status = "Nincs besorolás"
+            if review.get("status") == "user_confirmed":
+                status = "Felhasználói pontosítás"
+            if any(profile["sources"].get(key) == "kézzel megadott" for key in keys):
+                status = "Helyi felülírás"
+            texts = [self.champion.itemText(row)] + [f"{profile['values'][key]:g}/5" if key in profile["values"] else "—" for key in keys] + [status]
+            for col, text in enumerate(texts):
+                item = QTableWidgetItem(text)
+                item.setData(Qt.ItemDataRole.UserRole, riot)
+                item.setToolTip(profile["sources"].get(keys[col-1], "Ismeretlen") if 1 <= col <= 5 else review.get("reason", ""))
+                table.setItem(row, col, item)
+        table.setSortingEnabled(True)
+        table.sortItems(0)
+        if table.rowCount():
+            table.setCurrentCell(0, 0)
+            self.show_control_evidence(0)
+
+    def edit_control_row(self, row, tabs):
+        riot = self.control_table.item(row, 0).data(Qt.ItemDataRole.UserRole)
+        self.champion.setCurrentIndex(self.champion.findData(riot))
+        tabs.setCurrentIndex(2)
+
+    def show_control_evidence(self, row):
+        item = self.control_table.item(row, 0) if row >= 0 else None
+        if item is None:
+            return
+        review = self.library.control_profiles.get("champions", {}).get(str(item.data(Qt.ItemDataRole.UserRole)), {})
+        lines = [review.get("name", ""), review.get("reason", ""), review.get("source", "")]
+        for slot, timing in review.get("timing", {}).items():
+            cd = "/".join(f"{value:g}" for value in timing["cooldown_seconds"])
+            lines.append(f"{slot} · {timing['name']} · alap-CD: {cd or 'ismeretlen'} s · spell időadatok: "
+                         + (", ".join(timing["duration_literals"]) or "nincs feloldott időadat"))
+            if timing["duration_parameters"]:
+                lines.append("  Fel nem oldott kontrollparaméterek: " + ", ".join(timing["duration_parameters"]))
+        lines.append("CD: képességszintenként, haste nélkül. A spell időadata nem feltétlenül CC-időtartam; nincs kitalált másodpercérték. A pontszámok kézi, kísérleti értékelések.")
+        self.control_evidence.setPlainText("\n".join(lines))
+
     def save_profile(self):
         from services.client_settings import settings_path
         riot = str(self.champion.currentData())
@@ -232,6 +303,7 @@ class TraitDialog(QDialog):
         self.window._trait_library_cache = None
         self.window._invalidate_recommendations()
         self.refresh_mobility_table()
+        self.refresh_control_table()
         self.evidence.setText("Profil elmentve. Új ajánláskor használja; a winrate-et nem módosítja.")
 
     def apply_filters(self):

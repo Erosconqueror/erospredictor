@@ -663,7 +663,7 @@ class MainWindow(QMainWindow):
     def _get_trait_library(self):
         from services.champion_traits import TraitLibrary, DATA
         paths = (DATA / "champion_trait_basics.json", DATA / "champion_trait_observations.json",
-                 DATA / "champion_mobility_profiles.json")
+                 DATA / "champion_mobility_profiles.json", DATA / "champion_control_profiles.json")
         stamp = tuple(path.stat().st_mtime_ns if path.exists() else None for path in paths)
         cached = self._trait_library_cache
         if cached is None or cached[0] != stamp:

@@ -25,7 +25,7 @@ LABELS = {"frontline": "Frontline", "engage": "Engage", "follow_up": "Follow-up"
           "overall_damage": "Sok összsebzés", "balanced_damage": "Kiegyensúlyozott sebzés"}
 # Reviewable starting points only. Empty fields remain unknown.
 PRESETS = {
-    "Tank": {"frontline": 4, "engage": 3, "peel": 3, "cc": 4, "range": 1},
+    "Tank": {"frontline": 4, "engage": 3, "peel": 3, "range": 1},
     "Fighter": {"frontline": 3, "sustained": 4, "range": 1},
     "Assassin": {"burst": 4, "range": 2, "frontline": 1},
     "Mage": {"burst": 3, "waveclear": 4, "range": 4},
@@ -111,7 +111,7 @@ def export_observations(db, patches, path, tiers=None, region=None, report=None)
 
 
 class TraitLibrary:
-    def __init__(self, basics=None, observations=None, overrides=None, capabilities=None):
+    def __init__(self, basics=None, observations=None, overrides=None, capabilities=None, control_profiles=None):
         self.basics = basics if basics is not None else read_document(DATA / "champion_trait_basics.json")
         self.observations = observations if observations is not None else read_document(DATA / "champion_trait_observations.json")
         if overrides is None:
@@ -119,6 +119,7 @@ class TraitLibrary:
             overrides = read_document(settings_path().with_name("champion_trait_profiles.json"))
         self.overrides = overrides
         self.capabilities = capabilities if capabilities is not None else read_document(DATA / "champion_mobility_profiles.json")
+        self.control_profiles = control_profiles if control_profiles is not None else read_document(DATA / "champion_control_profiles.json")
         self.enemy_riots = ()
         self._reference_teams = {}
         self.patches = sorted(set(self.observations.get("patches", [])), key=lambda p: tuple(map(int, p.split("."))))[-5:]
@@ -175,6 +176,17 @@ class TraitLibrary:
                 score, enemy = max([(2, "alapkit")] + candidates)
                 values["map_presence"] = score
                 sources["map_presence"] += f" · aktuális ellopható R: {enemy}, {score}/5; lehetőség, nem ellopott/használatra kész ulti"
+        control = self.control_profiles.get("champions", {}).get(str(riot), {})
+        if name and control.get("name") == name:
+            for key in ("cc", "hard_cc", "soft_cc", "cc_access", "follow_up"):
+                value = control.get("values", {}).get(key)
+                if value is None:
+                    values.pop(key, None)
+                    sources[key] = "Egyeztetésre váró képességprofil; nem mért érték."
+                elif finite(value) and 1 <= value <= 5:
+                    values[key] = value
+                    sources[key] = (f"Kísérleti CC/follow-up profil · {self.control_profiles.get('patch', '?')} · "
+                        f"{control.get('reason', '')} · {control.get('source', '')}")
         measured = self.measured(riot, role, tier)
         damage_details = {}
         for key, kind in dict(DAMAGE_KEYS, overall_damage="overall").items():
