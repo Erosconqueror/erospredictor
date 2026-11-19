@@ -625,6 +625,11 @@ határ **3000**. A laza lista küszöbe továbbra is **0,05%**.
 
 ## Kísérleti hősprofilok és csapatelemzés
 
+Későbbi ötlet: külön 1–5-ös képességalapú AoE és egycélpontos sebzéspotenciál,
+a sebzés mennyiségével és ismételhetőségével. Még nincs implementálva.
+A fizikai/mágikus sebzés hiányát csak csapatösszegzés jelzi, egyéni hőscímke nem.
+A címkék előjel nélkül, színnel különböztetik meg az erősséget és gyengeséget.
+
 A **Beállítások → Ajánlás és elemzés → Kísérleti hősprofilok és csapatelemzés**
 alapból kikapcsolt, gépenként megjegyzett kapcsoló. Bekapcsoláskor a felső
 **Csapatelemzés** gomb nyitja a két csapat szegmentált, 1–5 skálájú sávjait,

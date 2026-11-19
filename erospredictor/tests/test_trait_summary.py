@@ -122,7 +122,7 @@ class InlineSummaryTests(unittest.TestCase):
                 patch.object(self.window, "_load_roles", return_value=(roles, False)):
             self.window._on_recommend()
             self.wait()
-        self.assertIn("+ Frontline", self.window.lbl_recommend.text())
+        self.assertIn("Frontline", self.window.lbl_recommend.text())
         self.assertIn("Peel / disengage", self.window.lbl_recommend.text())
         self.assertFalse(self.window.lbl_recommend_team.isHidden())
         self.assertEqual(self.window._last_recommendations[0]["wr"], 53.5)

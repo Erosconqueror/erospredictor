@@ -460,6 +460,8 @@ def recommendation_badges(library, riot, role, tier, distributions=None):
     descriptive = {"range", "reach", "spacing"}
     for tag in outliers:
         key = tag["key"]
+        if key in DAMAGE_KEYS and tag["direction"] == "low":
+            continue
         label = (f"{LABELS[key]} {profile['phase_details'][key]['delta']*100:+.1f}%"
                  if key in profile.get("phase_details", {}) else tag["label"] if tag["descriptive"] else LABELS[key])
         candidates.append({"key": key, "label": label,
@@ -472,6 +474,8 @@ def recommendation_badges(library, riot, role, tier, distributions=None):
         used.add(key)
     extreme = sorted(profile["values"].items(), key=lambda item: abs(item[1]-3), reverse=True)
     for key, value in extreme:
+        if key in DAMAGE_KEYS and value < 3.5:
+            continue
         if key in POSITIVE_DAMAGE_KEYS and value < 3.5:
             continue
         positive_min = 3.5 if key in POSITIVE_DAMAGE_KEYS or key in ("map_presence", "frontline", "engage", "peel", "waveclear", "team_sustain", "physical_damage", "magic_damage") else 4

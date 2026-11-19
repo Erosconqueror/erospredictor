@@ -1136,7 +1136,9 @@ class MainWindow(QMainWindow):
                     details.append(f"<span style='color: #CDD6E5;'>{summary}</span>")
                 elif marker == "good":
                     details.append("<span style='color: #FFD166;'>★</span>")
-            html += "<br><span style='font-size: 10px;'>" + (" · ".join(details) or "&nbsp;") + "</span>"
+            full_tag_row = bool(rec.get("experimental_badges") and self.chk_traits.isChecked())
+            if not full_tag_row:
+                html += "<br><span style='font-size: 10px;'>" + (" · ".join(details) or "&nbsp;") + "</span>"
             html += "</td>"
             blind = []
             if rec.get("blind") is not None:
@@ -1154,6 +1156,9 @@ class MainWindow(QMainWindow):
             html += (f"<td width='220' style='font-size: 18px; color: {color}; font-weight: bold; text-align: right; white-space: nowrap; {frame} {right}'>"
                      f"{wr:.2f}%{gain}<br><span style='font-size: 10px; font-weight: normal;'>{blind_line}</span></td>")
             html += "</tr>"
+            if full_tag_row:
+                html += (f"<tr bgcolor='{row_color}'><td colspan='3' style='font-size:10px; {frame} {left} {right}'>"
+                         + " · ".join(details) + "</td></tr>")
         html += "</table>"
         self.lbl_recommend.setText(html)
         self.lbl_counterpick.setText(f"{len(self._last_recommendations)} ajánlás" +

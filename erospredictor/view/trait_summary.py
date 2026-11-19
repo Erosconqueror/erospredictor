@@ -17,10 +17,10 @@ def _chip_image(text, tone, score):
     a, b = QColor(muted), QColor(vivid)
     tint = QColor(*(round(x+(y-x)*level) for x,y in zip(a.getRgb()[:3], b.getRgb()[:3])))
     font = QFont("Segoe UI")
-    font.setPixelSize(13)
+    font.setPixelSize(12)
     font.setWeight(QFont.Weight.Bold if level >= .75 else QFont.Weight.DemiBold)
     metrics = QFontMetrics(font)
-    width, height = metrics.horizontalAdvance(text)+16, metrics.height()+8
+    width, height = metrics.horizontalAdvance(text)+12, metrics.height()+8
     image = QImage(width, height, QImage.Format.Format_ARGB32_Premultiplied)
     image.fill(Qt.GlobalColor.transparent)
     painter = QPainter(image)
@@ -33,7 +33,7 @@ def _chip_image(text, tone, score):
     painter.setBrush(background)
     painter.drawRoundedRect(QRectF(1, 1, width-2, height-2), 4, 4)
     painter.setFont(font)
-    painter.drawText(QRectF(7, 3, width-14, height-6), Qt.AlignmentFlag.AlignCenter, text)
+    painter.drawText(QRectF(6, 3, width-12, height-6), Qt.AlignmentFlag.AlignCenter, text)
     painter.end()
     buffer = QBuffer()
     buffer.open(QIODevice.OpenModeFlag.WriteOnly)
@@ -42,7 +42,7 @@ def _chip_image(text, tone, score):
 
 
 def chip_html(label, tone, score=3, tooltip="", href=None):
-    prefix = "+ " if tone == "positive" else "− " if tone == "negative" else "↔ "
+    prefix = ""
     uri, width, height = _chip_image(prefix+label, tone, round(score, 2))
     html = (f"<img src='{uri}' width='{width}' height='{height}' "
             f"alt='{escape(prefix+label, quote=True)}' title='{escape(tooltip, quote=True)}'>")
