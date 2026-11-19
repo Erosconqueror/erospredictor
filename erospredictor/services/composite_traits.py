@@ -16,6 +16,8 @@ def combinations(summary, size=1):
         return summary.get(key, {}).get('known', 0) >= minimum and v is not None and v <= threshold
     strong_engage = high('engage', 3) and high('hard_cc', 4)
     rules = [
+        ('good_sustain', 'Good sustain', (high('self_sustain',3.5) and high('team_sustain',3.5)) or high('self_sustain',4.5) or high('team_sustain',4.5), 'positive', [key for key in ('self_sustain','team_sustain') if value(key) is not None], 'Self-healing + ally support'),
+        ('weak_sustain', 'Weak sustain', low('self_sustain',1.5) and low('team_sustain',1.5), 'negative', ['self_sustain','team_sustain'], 'Low self-healing + ally support'),
         ('good_peel', 'Good Peel', high('cc', 3.5) and high('cc_use', 3.5) and high('team_sustain', 3.5), 'positive', ['cc', 'cc_use', 'team_sustain'], 'CC + healing/shields'),
         ('wombo_combo', 'Wombo Combo', strong_engage and high('aoe_damage', 4), 'positive', ['engage', 'hard_cc', 'aoe_damage'], 'Engage + CC + AoE'),
         ('pick_potential', 'Good pick potential', high('map_presence', 3.5) and (high('burst', 4) or high('single_target_damage', 4)), 'positive', ['map_presence', 'burst' if high('burst', 4) else 'single_target_damage'], 'Map presence + focused damage'),
@@ -32,6 +34,7 @@ def combinations(summary, size=1):
         scores = [value(parent) for parent in parents]
         strength = sum(abs(score-3) for score in scores)/len(scores)
         result.append(dict(key=key, label=label, tone=tone, parents=parents, tooltip=tooltip,
+            parent_tags=[dict(key=parent,measured=summary[parent].get('measured',False)) for parent in parents],
             score=min(5, 3+strength) if tone == 'positive' else max(1, 3-strength),
             priority=10+strength, extreme=strength >= 1.5,
             measured=all(summary[parent].get('measured', False) for parent in parents),

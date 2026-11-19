@@ -65,7 +65,7 @@ def short_hint(tag):
         "percent_health":"Damage scales with enemy HP", "hp_stacking":"Frequent high-HP builds",
         "physical_damage":"Physical damage output", "magic_damage":"Magic damage output",
         "overall_damage":"Total damage output", "balanced_damage":"Mixed damage output",
-        "team_sustain":"Ally healing and shields", "aoe_damage":"Hits multiple enemies",
+        "team_sustain":"Ally healing and shields", "self_sustain":"Own healing", "true_damage":"Damage ignores resistances", "good_sustain":"Self-healing + ally support", "weak_sustain":"Low self-healing + ally support", "aoe_damage":"Hits multiple enemies",
         "single_target_damage":"Focused target damage", "waveclear":"Clears minion waves", "poke":"Harasses from distance",
         "mobility":"Movement during fights", "map_presence":"Reaches distant fights",
         "range":"Effective combat distance", "reach":"Long-distance threat", "spacing":"Keeps enemies away",

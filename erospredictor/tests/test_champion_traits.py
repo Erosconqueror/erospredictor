@@ -65,8 +65,11 @@ class TraitTests(unittest.TestCase):
         metrics = {key: list(value) for key, value in (
             ("ally_heal_per_min", heal), ("ally_shield_per_min", shield)) if value is not None}
         metrics["healing_per_min"] = [999999, 30]  # Self-healing must not contribute.
-        return TraitLibrary({}, {"patches": ["16.7"], "rows": [dict(patch="16.7", tier="GOLD",
+        library = TraitLibrary({}, {"patches": ["16.7"], "rows": [dict(patch="16.7", tier="GOLD",
             champion=266, role=4, metrics=metrics)]}, {})
+        for tier in ("GOLD", "MIXED"):
+            library._sustain_baselines[4,tier,"team_sustain"]=(30000,100)
+        return library
 
     def test_sustain_uses_only_ally_healing_and_shielding_and_preserves_scope(self):
         library = self.sustain_library()
@@ -90,8 +93,8 @@ class TraitTests(unittest.TestCase):
         profiles = [library.profile(266, 4, "GOLD"), {"values": {"team_sustain": 3}}, {"values": {}}]
         self.assertAlmostEqual(team_summary(profiles)["team_sustain"]["score"], 4.3)
         self.assertEqual(team_summary(profiles)["team_sustain"]["known"], 2)
-        self.assertIn("Csapatfenntartás", [b["label"] for b in recommendation_badges(library, "266", 4, "GOLD")])
-        self.assertIn("Csapatfenntartás", recommendation_team_digest(library, [("266", 4)], "GOLD")["character"])
+        self.assertIn("Ally sustain", [b["label"] for b in recommendation_badges(library, "266", 4, "GOLD")])
+        self.assertIn("Good sustain", recommendation_team_digest(library, [("266", 4)], "GOLD")["character"])
 
     def test_missing_fields_are_not_zero_samples_and_no_identities_are_stored(self):
         info = sample()

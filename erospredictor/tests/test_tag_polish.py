@@ -12,7 +12,7 @@ class TagPolishTests(unittest.TestCase):
                     dict(key='team_sustain',tone='negative'),dict(key='team_sustain',tone='positive'),
                     dict(key='cc_use',tone='positive')]
         self.assertEqual(display_candidates(candidates,[self.profile()]),candidates[2:3])
-        self.assertEqual(display_candidates(candidates,[self.profile()],team=True),[candidates[0],candidates[2]])
+        self.assertEqual(display_candidates(candidates,[self.profile()],team=True),[candidates[0]])
 
     def test_cc_needs_observed_use_and_never_punishes_lack_of_opportunity(self):
         tags=[dict(key='cc',tone='positive'),dict(key='hard_cc',tone='negative')]

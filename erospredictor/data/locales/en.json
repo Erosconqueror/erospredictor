@@ -1266,5 +1266,17 @@
   "CC + healing/shields": "CC + healing/shields",
   "Champion trait": "Champion trait",
   "Csapat": "Team",
-  "Profile unavailable": "Profile unavailable"
+  "Profile unavailable": "Profile unavailable",
+  "Ally sustain": "Ally sustain",
+  "Self sustain": "Self sustain",
+  "Good sustain": "Good sustain",
+  "Weak sustain": "Weak sustain",
+  "High True damage": "High True damage",
+  "Own healing": "Own healing",
+  "Damage ignores resistances": "Damage ignores resistances",
+  "Self-healing + ally support": "Self-healing + ally support",
+  "Low self-healing + ally support": "Low self-healing + ally support",
+  "role baseline ": "role baseline ",
+  "estimated self-healing": "estimated self-healing",
+  "measured sustain": "measured sustain"
 }

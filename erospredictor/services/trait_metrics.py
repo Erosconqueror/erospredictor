@@ -3,7 +3,7 @@ import math
 
 PHASE_PREFIX = "endwin_23_34_"
 PHASES = ("early", "mid", "late")
-DAMAGE_KEYS = {"physical_damage": "physical", "magic_damage": "magic"}
+DAMAGE_KEYS = {"physical_damage": "physical", "magic_damage": "magic", "true_damage": "true"}
 POSITIVE_DAMAGE_KEYS = {"overall_damage", "balanced_damage"}
 
 

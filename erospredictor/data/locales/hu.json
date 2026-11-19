@@ -1266,5 +1266,17 @@
   "CC + healing/shields": "CC + gyógyítás/pajzs",
   "Champion trait": "Hőstulajdonság",
   "Csapat": "Csapat",
-  "Profile unavailable": "A profil nem elérhető"
+  "Profile unavailable": "A profil nem elérhető",
+  "Ally sustain": "Társak fenntartása",
+  "Self sustain": "Önfenntartás",
+  "Good sustain": "Jó fenntartás",
+  "Weak sustain": "Gyenge fenntartás",
+  "High True damage": "Sok valódi sebzés",
+  "Own healing": "Saját gyógyítás",
+  "Damage ignores resistances": "Sebzés ellenállások nélkül",
+  "Self-healing + ally support": "Saját gyógyítás + társak támogatása",
+  "Low self-healing + ally support": "Kevés saját gyógyítás és támogatás",
+  "role baseline ": "szerepköri átlag ",
+  "estimated self-healing": "becsült saját gyógyítás",
+  "measured sustain": "mért fenntartás"
 }

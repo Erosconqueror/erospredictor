@@ -49,6 +49,8 @@ class TraitDialog(QDialog):
             summaries.append(summary)
             grid.addWidget(QLabel(f"<b>{side} csapat</b> · {len(profiles)}/5 hős"), 0, col*2, 1, 2)
             for row, (key, caption) in enumerate(LABELS.items(), 1):
+                if key in ("self_sustain", "team_sustain", "cc_use"):
+                    continue
                 value = summary[key]
                 grid.addWidget(QLabel(caption), row, col*2)
                 bar = QProgressBar()
@@ -64,14 +66,16 @@ class TraitDialog(QDialog):
                 grid.addWidget(bar, row, col*2+1)
             mix = " · ".join(f"{key}: {value}" for key, value in summary["range_mix"].items())
             grid.addWidget(QLabel(mix), len(LABELS)+1, col*2, 1, 2)
-            strengths = [LABELS[key] for key in LABELS if (summary[key]["score"] or 0) >= 4]
-            weak = [LABELS[key] for key in LABELS if summary[key]["score"] is not None and summary[key]["score"] < 2.5]
+            from services.champion_traits import composition_summary
+            review = composition_summary(contextual, [(inverse[cid],role) for role,cid in enumerate(window._get_ids(picks)) if cid in inverse], self.tier)
+            strengths = [tag['label'] for tag in review['tags'] if tag['tone'] != 'negative']
+            weak = [tag['label'] for tag in review['tags'] if tag['tone'] == 'negative']
             caption = "Erősség: " + (", ".join(strengths[:2]) or "—") + "\nHiány: " + (", ".join(weak[:2]) or "—")
             grid.addWidget(QLabel(caption), len(LABELS)+2, col*2, 1, 2)
             damage = summary["damage_rates"]
             text = " · ".join(f"{caption}: {'~' if damage[kind]['estimated'] else ''}{damage[kind]['dpm']:.0f}/perc "
                 f"(átlag {damage[kind]['baseline']:.0f}; {damage[kind]['known']}/{len(profiles)} ismert)"
-                for kind, caption in (("physical", "Fizikai"), ("magic", "Mágikus")) if kind in damage)
+                for kind, caption in (("physical", "Fizikai"), ("magic", "Mágikus"), ("true", "True")) if kind in damage)
             text = text or "Sebzés/perc: még nincs elegendő minta"
             damage_label = QLabel(text)
             damage_label.setWordWrap(True)

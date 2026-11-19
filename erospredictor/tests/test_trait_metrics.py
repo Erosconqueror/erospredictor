@@ -125,7 +125,7 @@ class TraitMetricTests(unittest.TestCase):
         library = TraitLibrary({}, {"patches": ["16.7"], "rows": [dict(patch="16.7", champion=1, role=0, tier="GOLD", metrics=metrics)]}, {}, {})
         tags = recommendation_badges(library, "1", 0, "GOLD")
         self.assertEqual(next(tag for tag in tags if tag["key"] == "early")["tone"], "positive")
-        self.assertIn("+20.0%", next(tag for tag in tags if tag["key"] == "early")["label"])
+        self.assertNotIn("%", next(tag for tag in tags if tag["key"] == "early")["label"])
         team = composition_summary(library, [("1", 0)], "GOLD")
         self.assertEqual(next(tag for tag in team["tags"] if tag["key"] == "late")["direction"], "low")
 
