@@ -690,7 +690,7 @@ def _run_scrape_only(args, targets, log=print):
     catalog, _ = prepare_catalog(APP_DIR, progress, patches, refresh=not args.no_catalog, include_icons=False)
     db = CatalogData(DataManager(dev_mode=True), catalog)
     try:
-        riot = Riot(strict_errors=True, max_rate_retries=None, retry_transient=True)
+        riot = Riot(strict_errors=True, max_rate_retries=None, retry_transient=True, collect_hp=True)
         if not riot.api_key:
             raise ValueError("Set RIOT_API_KEY before collecting matches.")
         context = {}
@@ -855,7 +855,7 @@ def _run(args, log=print) -> int:
             collection = {}
             if not args.skip_scrape:
                 from model.riot import Riot
-                riot = Riot(strict_errors=True, max_rate_retries=None, retry_transient=True)
+                riot = Riot(strict_errors=True, max_rate_retries=None, retry_transient=True, collect_hp=True)
                 if not riot.api_key:
                     raise ValueError("Set RIOT_API_KEY before collecting matches.")
                 collection = collect_matches(args, patches, riot, db, log, progress=progress)

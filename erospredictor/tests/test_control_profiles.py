@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 from services.champion_traits import TraitLibrary, team_summary
 
-KEYS = ('cc', 'hard_cc', 'soft_cc', 'cc_access', 'follow_up')
+KEYS = ('cc', 'hard_cc', 'soft_cc', 'cc_access')
 
 
 class ControlProfileTests(unittest.TestCase):
@@ -26,12 +26,12 @@ class ControlProfileTests(unittest.TestCase):
         ezreal = library.profile('81', 3)['values']
         self.assertEqual(ezreal['hard_cc'], 1)
         self.assertEqual(ezreal['soft_cc'], 1)
-        self.assertGreater(ezreal['follow_up'], 1)
+        self.assertNotIn('follow_up', ezreal)
         by_name = {row['name']: riot for riot, row in library.control_profiles['champions'].items()}
         for name, expected in [('Locke', (2,1,2,3,4)), ('Aphelios', (2.5,2.5,2.5,2.5,3)),
                                ('Gnar', (4,4.5,2.5,2.5,4)), ('Samira', (2,2,1,2,3.5))]:
             values = library.profile(by_name[name], 0)['values']
-            self.assertEqual(tuple(values[key] for key in KEYS), expected)
+            self.assertEqual(tuple(values[key] for key in KEYS), expected[:4])
         unknown = TraitLibrary({'champions': {'99999': {'name': 'Future Tank', 'tags': ['Tank']}}}, {}, {})
         self.assertNotIn('cc', unknown.profile('99999', 0)['values'])
 

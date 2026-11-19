@@ -51,11 +51,14 @@ PENDING = {
 }
 
 def build(source):
+    direct_missing = {'Bel\'Veth','Briar','Ekko','Fiddlesticks','Garen','Jhin','Jinx','Kayle','Kindred','Varus','Viego'}
+    missing = {name: item for name,item in MISSING.items() if name in direct_missing}
+    missing["Kai'Sa"] = (4.5, 'P plasma detonation deals target missing-health damage')
     keys=('max_health_damage','current_health_damage','missing_health_damage')
     champions={}; pending=[]
     for cid, champ in source['data'].items():
         name=champ['name']; values={key:1 for key in keys}; reasons={key:'No target-health scaling identified in the reviewed base kit. Own-health costs/scaling, healing, fixed execute thresholds and item effects excluded.' for key in keys}
-        for key, table in zip(keys,(MAX,CURRENT,MISSING)):
+        for key, table in zip(keys,(MAX,CURRENT,missing)):
             if name in table: values[key], reasons[key]=table[name]
         for key, question in PENDING.get(name,{}).items():
             pending.append(dict(champion=name,riot_id=str(champ['key']),trait=key,question=question))
@@ -64,7 +67,9 @@ def build(source):
             else: reasons[key]+='; pending detail: '+question
         known=[v for v in values.values() if v is not None]
         values['percent_health']=max(known) if known and (max(known)>1 or all(v is not None for v in values.values())) else None
-        reasons['percent_health']='Strongest known target-health damage axis; ability estimate, not observed damage. Fixed low-health executes alone do not count.'
+        active=[reason for key,reason in reasons.items() if values.get(key) is not None and values[key]>1]
+        values={'percent_health':values['percent_health']}
+        reasons={'percent_health':'; '.join(active) or 'No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded.'}
         evidence=[]
         for slot, spell in [('P',champ.get('passive',{}))]+list(zip('QWER',champ.get('spells',[]))):
             text=re.sub('<[^>]+>',' ',spell.get('description','')+' '+spell.get('tooltip',''))
@@ -76,8 +81,8 @@ def build(source):
     champions[str(next(c['key'] for c in source['data'].values() if c['name']=='Gwen'))]['additional_source']='https://www.leagueoflegends.com/en-us/event/gwen-abilities-rundown/'
     return dict(version=1,patch=source['version'],method='experimental_reviewed_ability_potential',
         rubric={'1':'No identified target-health damage','2':'Limited or rare','3':'Meaningful secondary conditional source','4':'Strong or repeated source','5':'Exceptional core repeated source'},
-        assumptions='Independent ability estimates, not measured damage or winrate. Max/current/missing target HP are distinct. Missing-health damage multipliers identified explicitly. Own-health effects, items and fixed execute thresholds excluded. Unknown is null, not zero. Sylas/Viego own kit only.',
-        champions=champions,pending_review=pending)
+        assumptions='One overall direct target-health damage score, not measured damage or winrate. Max/current/missing target HP are distinct. Damage multipliers that merely increase ordinary damage at low health are excluded. Own-health effects, items and fixed execute thresholds excluded. Unknown is null, not zero. Sylas/Viego own kit only.',
+        champions=champions,pending_review=[dict(item,trait='percent_health') for item in pending])
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--source',type=Path,required=True);args=parser.parse_args()

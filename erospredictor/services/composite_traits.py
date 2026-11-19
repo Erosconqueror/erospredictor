@@ -19,12 +19,10 @@ def combinations(summary, size=1):
         ('wombo_combo', 'Wombo Combo', strong_engage and high('aoe_damage', 4), 'positive', ['engage', 'hard_cc', 'aoe_damage'], 'Engage + CC + AoE'),
         ('pick_potential', 'Good pick potential', high('map_presence', 3.5) and (high('burst', 4) or high('single_target_damage', 4)), 'positive', ['map_presence', 'burst' if high('burst', 4) else 'single_target_damage'], 'Map presence + focused damage'),
         ('front_to_back', 'Front-to-back', high('frontline', 3.5) and high('peel', 3.5) and high('sustained', 4), 'positive', ['frontline', 'peel', 'sustained'], 'Frontline + peel + sustained damage'),
-        ('dive_threat', 'Dive threat', strong_engage and high('follow_up', 4) and high('burst', 4), 'positive', ['engage', 'hard_cc', 'follow_up', 'burst'], 'Engage + follow-up + burst'),
         ('tank_shred', 'Tank shred', high('percent_health', 4) and high('sustained', 4), 'positive', ['percent_health', 'sustained'], '% HP + sustained damage'),
         ('poke_pressure', 'Poke pressure', high('poke', 4) and high('reach', 4), 'positive', ['poke', 'reach'], 'Poke + long reach'),
         ('can_be_kited', 'Can be kited out', low('range', 2) and low('engage', 2.5), 'negative', ['range', 'engage'], 'Short range + low engage'),
         ('fragile_engage', 'Fragile engage', strong_engage and low('frontline', 2.5), 'negative', ['engage', 'hard_cc', 'frontline'], 'Engage + weak frontline'),
-        ('low_follow_up', 'Low follow-up', strong_engage and low('follow_up', 2.5), 'negative', ['engage', 'hard_cc', 'follow_up'], 'Engage + low follow-up'),
     ]
     result = []
     for key, label, enabled, tone, parents, tooltip in rules:

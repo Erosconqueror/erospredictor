@@ -82,6 +82,8 @@ def tag_priority(item):
     if item.get("parent_tags"):
         return max(tag_priority(parent) for parent in item["parent_tags"])
     key = item.get("key")
+    if key == "percent_health" and item.get("tone") == "negative":
+        return 90
     if key in DAMAGE_KEYS:
         if item.get("tone") == "negative":
             return 100

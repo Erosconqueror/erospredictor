@@ -149,12 +149,12 @@ class TraitDialog(QDialog):
         control_note = QLabel("1 = nincs/alig · 5 = kiemelkedő · Alkalmazhatóság: magasabb = könnyebben célba juttatható")
         control_note.setWordWrap(True)
         control_layout.addWidget(control_note)
-        self.control_table = QTableWidget(0, 7)
-        self.control_table.setHorizontalHeaderLabels(["Hős", "CC-erő", "Hard CC", "Soft CC", "Alkalmazhatóság", "Follow-up", "Besorolás"])
+        self.control_table = QTableWidget(0, 6)
+        self.control_table.setHorizontalHeaderLabels(["Hős", "CC-erő", "Hard CC", "Soft CC", "Alkalmazhatóság", "Besorolás"])
         self.control_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.control_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.control_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        self.control_table.horizontalHeader().setSectionResizeMode(6, QHeaderView.ResizeMode.Stretch)
+        self.control_table.horizontalHeader().setSectionResizeMode(5, QHeaderView.ResizeMode.Stretch)
         self.control_table.setStyleSheet(self.mobility_table.styleSheet())
         control_layout.addWidget(self.control_table)
         self.control_evidence = QTextEdit()
@@ -165,7 +165,7 @@ class TraitDialog(QDialog):
         self.control_table.currentCellChanged.connect(lambda row, *_: self.show_control_evidence(row))
         self.control_table.cellDoubleClicked.connect(lambda row, _col: self.edit_control_row(row, tabs))
         self.role.currentIndexChanged.connect(self.refresh_control_table)
-        tabs.addTab(control_page, "CC és follow-up lista")
+        tabs.addTab(control_page, "CC lista")
         self.refresh_control_table()
         shape_page = QWidget()
         shape_layout = QVBoxLayout(shape_page)
@@ -195,12 +195,12 @@ class TraitDialog(QDialog):
         health_note = QLabel("Target HP only · 1 = absent · 5 = core repeated source · — = needs review. Own-HP scaling, item effects and fixed execute thresholds excluded.")
         health_note.setWordWrap(True)
         health_layout.addWidget(health_note)
-        self.health_table = QTableWidget(0, 5)
-        self.health_table.setHorizontalHeaderLabels(["Hős", "Max HP damage", "Current HP damage", "Missing HP damage", "Besorolás"])
+        self.health_table = QTableWidget(0, 3)
+        self.health_table.setHorizontalHeaderLabels(["Hős", "% HP damage", "Besorolás"])
         self.health_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.health_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.health_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        self.health_table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
+        self.health_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
         self.health_table.setStyleSheet(self.mobility_table.styleSheet())
         health_layout.addWidget(self.health_table)
         self.health_evidence = QTextEdit()
@@ -279,6 +279,7 @@ class TraitDialog(QDialog):
                     "healing_per_min": ("Gyógyítás összesen", "/perc", 1500),
                     "ally_heal_per_min": ("Csapattárs gyógyítása", "/perc", 1500),
                     "ally_shield_per_min": ("Csapattárs pajzsolása", "/perc", 1500),
+                    "hp_end_max": ("End-of-match maximum HP", "HP", 6000),
                     "gold_per_min": ("Arany", "/perc", 700)}
         for key, caption in (("physical_share", "Fizikai sebzés"), ("magic_share", "Mágikus sebzés"), ("true_share", "True sebzés")):
             captions[key] = (caption, "%", 1)
@@ -297,7 +298,7 @@ class TraitDialog(QDialog):
         table = self.control_table
         table.setSortingEnabled(False)
         table.setRowCount(self.champion.count())
-        keys = ("cc", "hard_cc", "soft_cc", "cc_access", "follow_up")
+        keys = ("cc", "hard_cc", "soft_cc", "cc_access")
         for row in range(self.champion.count()):
             riot = self.champion.itemData(row)
             profile = self.library.profile(riot, self.role.currentIndex(), self.tier)
@@ -313,7 +314,7 @@ class TraitDialog(QDialog):
             for col, text in enumerate(texts):
                 item = QTableWidgetItem(text)
                 item.setData(Qt.ItemDataRole.UserRole, riot)
-                item.setToolTip(profile["sources"].get(keys[col-1], "Ismeretlen") if 1 <= col <= 5 else review.get("reason", ""))
+                item.setToolTip(profile["sources"].get(keys[col-1], "Ismeretlen") if 1 <= col <= 4 else review.get("reason", ""))
                 table.setItem(row, col, item)
         table.setSortingEnabled(True)
         table.sortItems(0)
@@ -420,7 +421,7 @@ class TraitDialog(QDialog):
         table = self.health_table
         table.setSortingEnabled(False)
         table.setRowCount(self.champion.count())
-        keys = ("max_health_damage", "current_health_damage", "missing_health_damage")
+        keys = ("percent_health",)
         for row in range(self.champion.count()):
             riot = self.champion.itemData(row)
             profile = self.library.profile(riot, self.role.currentIndex(), self.tier)
@@ -430,7 +431,7 @@ class TraitDialog(QDialog):
             for col, text in enumerate(texts):
                 item = QTableWidgetItem(text)
                 item.setData(Qt.ItemDataRole.UserRole, riot)
-                item.setToolTip(profile["sources"].get(keys[col-1], "") if 1 <= col <= 3 else review.get("source", ""))
+                item.setToolTip(profile["sources"].get(keys[col-1], "") if col == 1 else review.get("source", ""))
                 table.setItem(row, col, item)
         table.setSortingEnabled(True)
         table.sortItems(0)

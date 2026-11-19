@@ -1206,5 +1206,19 @@
   "összes pozíció együtt": "all positions together",
   "● Fókusz": "● Focus",
   "⚠ Kényszerített, 5% alatti vagy adat nélküli pozíciót is tartalmaz.": "⚠ Includes forced positions below 5% or no data.",
-  "⚠ kényszer": "⚠ compulsion"
+  "⚠ kényszer": "⚠ compulsion",
+  "CC lista": "CC list",
+  "HP stacking": "HP stacking",
+  "25-minute maximum HP": "25-minute maximum HP",
+  "HP above base estimate at 25 minutes": "HP above base estimate at 25 minutes",
+  "Low % HP damage": "Low % HP damage",
+  "Measured high-HP opponent + low direct % HP damage": "Measured high-HP opponent + low direct % HP damage",
+  "25-minute mean maximum HP: ": "25-minute mean maximum HP: ",
+  ". Timeline sample, not current enemy HP.": ". Timeline sample, not current enemy HP.",
+  "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded.": "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded.",
+  "P plasma detonation deals target missing-health damage": "P plasma detonation deals target missing-health damage",
+  "End-of-match maximum HP": "End-of-match maximum HP",
+  "End-of-match HP above base estimate": "End-of-match HP above base estimate",
+  "End-of-match mean maximum HP: ": "End-of-match mean maximum HP: ",
+  ". Descriptive, game-length dependent.": ". Descriptive, game-length dependent."
 }

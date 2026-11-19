@@ -10,7 +10,8 @@ class Riot:
     """Handles Riot API requests and data extraction."""
     
     def __init__(self, api_key=None, strict_errors=False, rate_limiter=None, max_rate_retries=5,
-                 retry_transient=False):
+                 retry_transient=False, collect_hp=False):
+        self.collect_hp = collect_hp
         self.api_key = api_key or os.environ.get("RIOT_API_KEY") or RIOT_API_KEY
         self.strict_errors = strict_errors
         self.rate_limiter = rate_limiter if rate_limiter is not None else shared_limiter(self.api_key)
@@ -128,7 +129,19 @@ class Riot:
         """Fetches and cleans a single match by ID."""
         try:
             raw = self._call(lambda: self.api.match.by_id(self.cont, match_id), self.cont)
-            return self._clean_data(raw, tier)
+            data = self._clean_data(raw, tier)
+            if data and self.collect_hp:
+                from services.hp_stacker import selected, attach
+                if selected(match_id):
+                    try:
+                        timeline = self.rate_limiter.call(lambda: self.api.match.timeline_by_match(self.cont, match_id),
+                                                          self.cont, 1, retry_transient=False)
+                        if isinstance(timeline, dict):
+                            attach(data, raw['info'], timeline)
+                    except Exception:
+                        # Optional evidence must never discard a valid match.
+                        print('[Collection] HP timeline unavailable; match retained.', flush=True)
+            return data
         except requests.exceptions.ConnectionError:
             if self.strict_errors:
                 raise

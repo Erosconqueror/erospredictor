@@ -18,14 +18,19 @@ class HealthAndFrontlineTests(unittest.TestCase):
             self.assertTrue(row['source'].startswith('https://ddragon.leagueoflegends.com/'))
             for value in row['values'].values():
                 self.assertTrue(value is None or 1 <= value <= 5)
-        self.assertEqual(lib.profile('67', 3)['values']['max_health_damage'], 5)
-        self.assertEqual(lib.profile('36', 0)['values']['current_health_damage'], 4)
-        self.assertEqual(lib.profile('86', 0)['values']['missing_health_damage'], 4.5)
+        self.assertEqual(lib.profile('145', 3)['values']['percent_health'], 4.5)
+        self.assertEqual(lib.profile('887', 0)['values']['percent_health'], 5)
+        for riot in ('84', '166'):
+            self.assertEqual(lib.profile(riot, 2)['values']['percent_health'], 1)
+        self.assertTrue(all(set(row['values']) == {'percent_health'} for row in lib.health_damage['champions'].values()))
+        self.assertEqual(lib.profile('67', 3)['values']['percent_health'], 5)
+        self.assertEqual(lib.profile('36', 0)['values']['percent_health'], 4)
+        self.assertEqual(lib.profile('86', 0)['values']['percent_health'], 4.5)
         for riot in ('555', '6', '134'):  # Pyke, Urgot, Syndra executes aren't HP-percent damage.
             self.assertEqual(lib.profile(riot, 0)['values']['percent_health'], 1)
-        self.assertNotIn('max_health_damage', lib.profile('238', 2)['values'])  # Zed pending.
-        lib.overrides = {'67': {'3': {'max_health_damage': None}}}
-        self.assertNotIn('max_health_damage', lib.profile('67', 3)['values'])
+        self.assertNotIn('percent_health', lib.profile('238', 2)['values'])  # Zed pending.
+        lib.overrides = {'67': {'3': {'percent_health': None}}}
+        self.assertNotIn('percent_health', lib.profile('67', 3)['values'])
 
     def test_collection_derives_self_healing_from_same_participant_only(self):
         player = dict(championId=1, teamPosition='TOP', timePlayed=600, totalHeal=900, totalHealsOnTeammates=400)
