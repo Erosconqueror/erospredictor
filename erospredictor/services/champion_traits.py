@@ -22,7 +22,8 @@ LABELS = {"frontline": "Frontline", "engage": "Engage", "follow_up": "Follow-up"
           "range": "Harci távolság", "reach": "Elérési távolság", "spacing": "Távolságtartás",
           "team_sustain": "Csapatfenntartás", "map_presence": "Map presence",
           "physical_damage": "Fizikai sebzés", "magic_damage": "Mágikus sebzés",
-          "overall_damage": "Sok összsebzés", "balanced_damage": "Kiegyensúlyozott sebzés"}
+          "overall_damage": "Sok összsebzés", "balanced_damage": "Kiegyensúlyozott sebzés",
+          "aoe_damage": "Területi sebzés", "single_target_damage": "Egycélpontos sebzés"}
 # Reviewable starting points only. Empty fields remain unknown.
 PRESETS = {
     "Tank": {"frontline": 4, "engage": 3, "peel": 3, "range": 1},
@@ -111,7 +112,7 @@ def export_observations(db, patches, path, tiers=None, region=None, report=None)
 
 
 class TraitLibrary:
-    def __init__(self, basics=None, observations=None, overrides=None, capabilities=None, control_profiles=None):
+    def __init__(self, basics=None, observations=None, overrides=None, capabilities=None, control_profiles=None, damage_shapes=None):
         self.basics = basics if basics is not None else read_document(DATA / "champion_trait_basics.json")
         self.observations = observations if observations is not None else read_document(DATA / "champion_trait_observations.json")
         if overrides is None:
@@ -120,6 +121,7 @@ class TraitLibrary:
         self.overrides = overrides
         self.capabilities = capabilities if capabilities is not None else read_document(DATA / "champion_mobility_profiles.json")
         self.control_profiles = control_profiles if control_profiles is not None else read_document(DATA / "champion_control_profiles.json")
+        self.damage_shapes = damage_shapes if damage_shapes is not None else read_document(DATA / "champion_damage_shape_profiles.json")
         self.enemy_riots = ()
         self._reference_teams = {}
         self.patches = sorted(set(self.observations.get("patches", [])), key=lambda p: tuple(map(int, p.split("."))))[-5:]
@@ -187,6 +189,14 @@ class TraitLibrary:
                     values[key] = value
                     sources[key] = (f"Kísérleti CC/follow-up profil · {self.control_profiles.get('patch', '?')} · "
                         f"{control.get('reason', '')} · {control.get('source', '')}")
+        shape = self.damage_shapes.get("champions", {}).get(str(riot), {})
+        if name and shape.get("name") == name:
+            for key in ("aoe_damage", "single_target_damage"):
+                value = shape.get("values", {}).get(key)
+                if finite(value) and 1 <= value <= 5:
+                    values[key] = value
+                    sources[key] = (f"Kísérleti sebzéspotenciál · {self.damage_shapes.get('patch', '?')} · "
+                        f"{shape.get('reason', '')} · {shape.get('source', '')}; nem mért AoE/ST arány")
         measured = self.measured(riot, role, tier)
         damage_details = {}
         for key, kind in dict(DAMAGE_KEYS, overall_damage="overall").items():
@@ -236,7 +246,20 @@ class TraitLibrary:
                     phases.pop(key, None)
                     values[key], sources[key] = float(value), "kézzel megadott"
         # Observations stay descriptive: no CC 'difficulty' or HP-damage inference.
-        return {"values": values, "sources": sources, "metrics": measured,
+        evidence = {}
+        kinds = dict(DAMAGE_KEYS, overall_damage="overall")
+        for key in values:
+            if sources.get(key) == "kézzel megadott":
+                evidence[key] = "manual"
+            elif key in ("cc_use", "team_sustain") or key in phases:
+                evidence[key] = "measured"
+            elif key in kinds:
+                evidence[key] = "estimated" if damage_details.get(kinds[key], {}).get("estimated", True) else "measured"
+            elif key == "balanced_damage":
+                evidence[key] = "measured" if damage_details and not any(d["estimated"] for d in damage_details.values()) else "estimated"
+            else:
+                evidence[key] = "ability_estimate"
+        return {"values": values, "sources": sources, "metrics": measured, "evidence": evidence,
                 "damage_details": damage_details, "phase_details": phases, "phase_status": phase_status(measured),
                 "samples": max((value[1] for value in measured.values()), default=0),
                 "attack_range": base.get("stats", {}).get("attackrange"), "name": base.get("name", str(riot))}
@@ -254,13 +277,14 @@ def team_summary(profiles):
         if not values:
             result[key] = {"score": None, "known": 0}
             continue
-        if key in ("frontline", "engage", "peel", "waveclear", "poke", "team_sustain", "map_presence"):
+        if key in ("frontline", "engage", "peel", "waveclear", "poke", "team_sustain", "map_presence", "aoe_damage", "single_target_damage"):
             score = values[0] if len(values) == 1 else .65 * values[0] + .35 * values[1]
         elif key == "cc":
             score = min(5, values[0] + .15 * sum(max(0, value - 1) for value in values[1:]))
         else:
             score = sum(values) / len(values)
         result[key] = {"score": score, "known": len(values)}
+        result[key]["measured"] = all(p.get("evidence", {}).get(key) == "measured" for p in profiles if key in p["values"])
     # Follow-up is useful in relation to the available initiation.
     if result["follow_up"]["score"] is not None and result["engage"]["score"] is not None:
         result["follow_up"]["score"] = min(result["follow_up"]["score"], result["engage"]["score"] + 1)
@@ -305,6 +329,7 @@ def team_summary(profiles):
                     for kind in ("physical", "magic", "overall")}
         balance = balanced_damage_score(combined)
         result["balanced_damage"] = dict(score=balance, known=len(cohort),
+            measured=not any(d[kind]["estimated"] for d in cohort for kind in ("physical", "magic", "overall")),
             status="Nem éri el a küszöböt" if balance is None else "",
             detail="Az ismert hősök összeadott DPM-je alapján: " + "; ".join(
                 f"{kind}: {detail['dpm']:.1f}/perc, átlag {detail['baseline']:.1f}/perc" for kind, detail in combined.items())
@@ -394,7 +419,7 @@ def composition_outliers(library, picks, tier="MIXED", distributions=None, limit
             if value["known"] >= coverage and value["score"] is not None and value["score"] >= 3.5:
                 tags.append(dict(key=metric, label=caption, direction="high", descriptive=False,
                     score=value["score"], mean=3, delta=value["score"]-3, deviation=(value["score"]-3)/.5,
-                    known=value["known"], tooltip=value.get("detail", "")))
+                    known=value["known"], tooltip=value.get("detail", ""), measured=value.get("measured", False)))
             continue
         if "phase_delta" in value:
             if value["phase_known"] < coverage:
@@ -403,7 +428,7 @@ def composition_outliers(library, picks, tier="MIXED", distributions=None, limit
             if abs(shift) >= .03:
                 tags.append(dict(key=metric, label=f"{caption} {shift*100:+.1f}%", direction="high" if shift > 0 else "low",
                     descriptive=False, score=value["score"], mean=3, delta=value["score"]-3,
-                    deviation=abs(shift)/.05, known=value["phase_known"], tooltip=value["detail"]))
+                    deviation=abs(shift)/.05, known=value["phase_known"], tooltip=value["detail"], measured=True))
             continue
         reference = [item[metric]["score"] for item in references
                      if item[metric]["known"] >= coverage and item[metric]["score"] is not None]
@@ -428,7 +453,7 @@ def composition_outliers(library, picks, tier="MIXED", distributions=None, limit
             label = f"{caption} {value['phase_delta']*100:+.1f}%"
         tags.append(dict(key=metric, label=label, direction=direction, descriptive=metric in descriptive,
                          score=value["score"], mean=mean, delta=delta, deviation=abs(z), known=value["known"],
-                         tooltip=value.get("detail", "")))
+                         tooltip=value.get("detail", ""), measured=value.get("measured", False)))
     tags.sort(key=lambda item: item["deviation"], reverse=True)
     return {"tags": tags if limit is None else tags[:max(0, min(8, limit))], "picks": len(picks), "references": len(references),
             "note": "Szerepkörhöz illesztett profilreferencia; kísérleti becslés." if tags else
@@ -497,6 +522,7 @@ def recommendation_badges(library, riot, role, tier, distributions=None):
                            "priority": 10 + tag["deviation"],
                            "extreme": abs(tag["delta"]) >= 1 and tag["deviation"] >= 1.5,
                            "score": tag["score"],
+                           "measured": profile.get("evidence", {}).get(key) == "measured",
                            "tooltip": f"{tag['score']:.2f}/5 · szerepköri referencia: {tag['mean']:.2f}/5 · " + profile['sources'].get(key, '')})
         used.add(key)
     extreme = sorted(profile["values"].items(), key=lambda item: abs(item[1]-3), reverse=True)
@@ -515,6 +541,7 @@ def recommendation_badges(library, riot, role, tier, distributions=None):
                            "priority": abs(value-3),
                            "extreme": value >= 4.5 or value <= 1.5,
                            "score": value,
+                           "measured": profile.get("evidence", {}).get(key) == "measured",
                            "tooltip": f"{value:.2f}/5 · {profile['sources'].get(key, 'kísérleti profil')}"})
     return _balanced_tags(candidates)
 
@@ -532,11 +559,12 @@ def recommendation_team_digest(library, picks, tier, distributions=None):
                                    "negative" if tag["direction"] == "low" else "positive",
                            "priority": 10 + tag["deviation"],
                            "score": tag["score"],
+                           "measured": tag.get("measured", False),
                            "tooltip": tag.get("tooltip", ""),
                            "extreme": abs(tag["delta"]) >= 1 and tag["deviation"] >= 1.5})
         used.add(tag["key"])
     coverage = max(1, math.ceil(len(picks)*.6))
-    for key in ("frontline", "engage", "peel", "waveclear", "sustained", "team_sustain", "map_presence", "physical_damage", "magic_damage", "early", "mid", "late"):
+    for key in ("frontline", "engage", "peel", "waveclear", "sustained", "team_sustain", "map_presence", "physical_damage", "magic_damage", "early", "mid", "late", "aoe_damage", "single_target_damage"):
         score = summary[key]["score"]
         if summary[key]["known"] < coverage or score is None:
             continue
@@ -546,6 +574,7 @@ def recommendation_team_digest(library, picks, tier, distributions=None):
             label = f"{LABELS[key]} {summary[key]['phase_delta']*100:+.1f}%" if "phase_delta" in summary[key] else LABELS[key]
             candidates.append({"key": key, "label": label, "tone": "positive" if score >= positive_min else "negative",
                                "tooltip": summary[key].get("detail", ""),
+                               "measured": summary[key].get("measured", False),
                                "score": score, "priority": abs(score-3), "extreme": score >= 4.5 or score <= 1.5})
     selected = _balanced_tags(candidates, team=True)
     return {"character": [tag["label"] for tag in selected if tag["tone"] != "negative"],

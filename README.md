@@ -643,8 +643,28 @@ szerepel, Yasuo saját 3,5 follow-upja mellett az R feldobásfeltétele külön 
 Sem az adatfájl, sem a lista nem igényel új scraper-kérést vagy modellinferen­ciát;
 a winrate-et nem módosítja. Új, még nem értékelt hősnél nincs osztályból kitalált CC.
 
-Későbbi ötlet: külön 1–5-ös képességalapú AoE és egycélpontos sebzéspotenciál,
-a sebzés mennyiségével és ismételhetőségével. Még nincs implementálva.
+A külön 1–5-ös képességalapú AoE és egycélpontos sebzéspotenciál már szerepel
+mind a 173 hősnél, a `data/champion_damage_shape_profiles.json` fájlban.
+A **Csapatelemzés → AoE és célpontsebzés** fül a teljes rendezhető listát
+és a kijelölt hős indoklását mutatja. Dupla kattintással szerkeszthető.
+A két tengely független: lehet mindkettőben erős egy hős. A pontok a szokásos
+szerep/build, sebzésmennyiség, ismételhetőség, elérhetőség és feltételek kézi,
+kísérleti értékelései; nem mért AoE/ST arányok vagy pillanatnyi damage-előrejelzések.
+Tárgyból kapott extra cleave, gyógyítás/pajzs és pusztán a CC-terület nem ad
+magas AoE-sebzéspontot. Formák és késői fejlődés feltételei az indoklásban látszanak.
+Locke 3,5/4,5, Yunara 4,5/4, Aphelios 4,5/4 a felhasználói pontosítás szerint.
+Sylas/Viego saját alapkitjét értékeljük. Csapatszinten a két legerősebb ismert
+pont 65/35 aránya számít. Hiányzó érték nem nulla; a címke- és lefedettségkorlátok maradnak.
+A listában az alap-CD és nyers Data Dragon cast-range is megtekinthető.
+A 0 / globális / helykitöltő adat külön jelölt; ez nem ellenőrzött lövedékszélesség,
+sugár vagy sebzési effekt-távolság. Szélesség/sugár nincs ebben az adatforrásban,
+nem találunk ki értéket és nem számolunk belőle automatikus találati esélyt.
+
+A megjelenítési sorrendben a sebzéstípus-hiányok után a közvetlenül mért
+jellemzők következnek (DPM, csapatfenntartás, CC-kihasználás, meccsvégi WR).
+A régi arányból közelített DPM és a kézi felülírás nem kap mért-adat prioritást;
+vegyes eredetű csapatjellemzőnél csak teljesen mért lefedettség kapja ezt a prioritást.
+A többi képességalapú tag ezután jön, a meglévő darabszámkorlátokkal.
 A fizikai/mágikus sebzés hiányát csak csapatösszegzés jelzi, egyéni hőscímke nem.
 A címkék előjel nélkül, színnel különböztetik meg az erősséget és gyengeséget.
 
@@ -777,7 +797,7 @@ viszonyított eltérések átlaga szerepel, nem közös csapat-winrate, legaláb
 `endwin_23_34_*` adatokkal. Ezekhez új gyűjtés és utána export vagy tanítás kell.
 
 A címkék sorrendjében a fizikai/mágikus sebzés hiánya az első, utána a
-sebzéses erősségek és frontline/engage/peel/waveclear, majd a többi jellemző;
+közvetlen mérések, majd a becsült sebzéses erősségek és frontline/engage/peel/waveclear, végül a többi jellemző;
 a map presence kisebb prioritású. Az 5/3–4/4–3/5 és 3/2–2/3 korlátok megmaradnak.
 
 Pozitív címke lehet a **Sok összsebzés** is: a mért teljes hőssebzés/perc

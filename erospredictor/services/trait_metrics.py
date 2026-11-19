@@ -81,7 +81,15 @@ def phase_status(metrics):
 def tag_priority(item):
     key = item.get("key")
     if key in DAMAGE_KEYS:
-        return 100 if item.get("tone") == "negative" else 45
+        if item.get("tone") == "negative":
+            return 100
+    if item.get("measured"):
+        # Preserve useful ordering within measured evidence too: a concise
+        # balanced/overall summary should not be crowded out by its components.
+        secondary = 50 if key == "balanced_damage" else 48 if key == "overall_damage" else 45 if key in DAMAGE_KEYS else 0
+        return 70 + secondary/100
+    if key in DAMAGE_KEYS:
+        return 45
     if key in POSITIVE_DAMAGE_KEYS:
         return 50 if key == "balanced_damage" else 48
     if key in ("frontline", "engage", "peel", "waveclear"):

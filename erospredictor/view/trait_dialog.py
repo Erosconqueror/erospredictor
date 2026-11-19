@@ -167,6 +167,29 @@ class TraitDialog(QDialog):
         self.role.currentIndexChanged.connect(self.refresh_control_table)
         tabs.addTab(control_page, "CC és follow-up lista")
         self.refresh_control_table()
+        shape_page = QWidget()
+        shape_layout = QVBoxLayout(shape_page)
+        shape_note = QLabel("Két külön 1–5-ös sebzéspotenciál · nem mért AoE/ST arány · tárgyból kapott extra cleave nélkül")
+        shape_note.setWordWrap(True)
+        shape_layout.addWidget(shape_note)
+        self.damage_shape_table = QTableWidget(0, 4)
+        self.damage_shape_table.setHorizontalHeaderLabels(["Hős", "Területi sebzés", "Egycélpontos sebzés", "Besorolás"])
+        self.damage_shape_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.damage_shape_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.damage_shape_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        self.damage_shape_table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
+        self.damage_shape_table.setStyleSheet(self.mobility_table.styleSheet())
+        shape_layout.addWidget(self.damage_shape_table)
+        self.damage_shape_evidence = QTextEdit()
+        self.damage_shape_evidence.setReadOnly(True)
+        self.damage_shape_evidence.setMaximumHeight(165)
+        self.damage_shape_evidence.setStyleSheet(self.control_evidence.styleSheet())
+        shape_layout.addWidget(self.damage_shape_evidence)
+        self.damage_shape_table.currentCellChanged.connect(lambda row, *_: self.show_damage_shape_evidence(row))
+        self.damage_shape_table.cellDoubleClicked.connect(lambda row, _col: self.edit_damage_shape_row(row, tabs))
+        self.role.currentIndexChanged.connect(self.refresh_damage_shape_table)
+        tabs.addTab(shape_page, "AoE és célpontsebzés")
+        self.refresh_damage_shape_table()
         self.load_profile()
         if champion_id in inverse:
             self.champion.setCurrentIndex(self.champion.findData(inverse[champion_id]))
@@ -304,7 +327,53 @@ class TraitDialog(QDialog):
         self.window._invalidate_recommendations()
         self.refresh_mobility_table()
         self.refresh_control_table()
+        self.refresh_damage_shape_table()
         self.evidence.setText("Profil elmentve. Új ajánláskor használja; a winrate-et nem módosítja.")
+
+    def refresh_damage_shape_table(self):
+        table = self.damage_shape_table
+        table.setSortingEnabled(False)
+        table.setRowCount(self.champion.count())
+        keys = ("aoe_damage", "single_target_damage")
+        for row in range(self.champion.count()):
+            riot = self.champion.itemData(row)
+            profile = self.library.profile(riot, self.role.currentIndex(), self.tier)
+            review = self.library.damage_shapes.get("champions", {}).get(str(riot), {})
+            status = "Felhasználói pontosítás" if review.get("status") == "user_confirmed" else "Kísérleti képességprofil"
+            if not review or review.get("status") == "pending_user":
+                status = "Egyeztetésre vár / ismeretlen"
+            if any(profile["sources"].get(key) == "kézzel megadott" for key in keys):
+                status = "Helyi felülírás"
+            texts = [self.champion.itemText(row)] + [f"{profile['values'][key]:g}/5" if key in profile['values'] else "—" for key in keys] + [status]
+            for col, text in enumerate(texts):
+                item = QTableWidgetItem(text)
+                item.setData(Qt.ItemDataRole.UserRole, riot)
+                item.setToolTip(review.get("reason", ""))
+                table.setItem(row, col, item)
+        table.setSortingEnabled(True)
+        table.sortItems(0)
+        if table.rowCount():
+            table.setCurrentCell(0, 0)
+            self.show_damage_shape_evidence(0)
+
+    def edit_damage_shape_row(self, row, tabs):
+        riot = self.damage_shape_table.item(row, 0).data(Qt.ItemDataRole.UserRole)
+        self.champion.setCurrentIndex(self.champion.findData(riot))
+        tabs.setCurrentIndex(2)
+
+    def show_damage_shape_evidence(self, row):
+        item = self.damage_shape_table.item(row, 0) if row >= 0 else None
+        if item is None:
+            return
+        review = self.library.damage_shapes.get("champions", {}).get(str(item.data(Qt.ItemDataRole.UserRole)), {})
+        lines = [review.get("name", ""), review.get("reason", ""), review.get("source", "")]
+        for slot, ranges in review.get("cast_ranges", {}).items():
+            values = "/".join(str(value) for value in ranges["values"])
+            cd = "/".join(str(value) for value in review.get("cooldowns", {}).get(slot, []))
+            status = "nyers forrásérték" if ranges["status"] == "source_cast_range" else "öncast / globális / helykitöltő: bizonytalan"
+            lines.append(f"{slot}: alap-CD {cd or '?'} s · cast-range {values or '?'} ({status})")
+        lines.append("A cast-range nem a lövedék szélessége vagy a sebzés sugara. Méretadat itt nem érhető el, nem számolunk belőle találati valószínűséget. Formák, fejlődés és szokásos szerep szerint kísérleti értékek; nem mért DPM.")
+        self.damage_shape_evidence.setPlainText("\n".join(lines))
 
     def apply_filters(self):
         w = self.window
