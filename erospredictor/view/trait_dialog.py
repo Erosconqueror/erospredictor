@@ -1,6 +1,6 @@
 """Optional visual composition review, editable profiles and tag filters."""
 
-from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTabWidget, QWidget,
+from view.localized_widgets import (QDialog, QVBoxLayout, QHBoxLayout, QTabWidget, QWidget,
     QLabel, QGridLayout, QProgressBar, QComboBox, QPushButton, QScrollArea,
     QDoubleSpinBox, QFormLayout, QCheckBox, QTableWidget, QTableWidgetItem,
     QAbstractItemView, QHeaderView, QTextEdit)
@@ -190,6 +190,35 @@ class TraitDialog(QDialog):
         self.role.currentIndexChanged.connect(self.refresh_damage_shape_table)
         tabs.addTab(shape_page, "AoE és célpontsebzés")
         self.refresh_damage_shape_table()
+        health_page = QWidget()
+        health_layout = QVBoxLayout(health_page)
+        health_note = QLabel("Target HP only · 1 = absent · 5 = core repeated source · — = needs review. Own-HP scaling, item effects and fixed execute thresholds excluded.")
+        health_note.setWordWrap(True)
+        health_layout.addWidget(health_note)
+        self.health_table = QTableWidget(0, 5)
+        self.health_table.setHorizontalHeaderLabels(["Hős", "Max HP damage", "Current HP damage", "Missing HP damage", "Besorolás"])
+        self.health_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.health_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.health_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        self.health_table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
+        self.health_table.setStyleSheet(self.mobility_table.styleSheet())
+        health_layout.addWidget(self.health_table)
+        self.health_evidence = QTextEdit()
+        self.health_evidence.setReadOnly(True)
+        self.health_evidence.setMaximumHeight(185)
+        self.health_evidence.setStyleSheet(self.control_evidence.styleSheet())
+        health_layout.addWidget(self.health_evidence)
+        self.health_table.currentCellChanged.connect(lambda row, *_: self.show_health_evidence(row))
+        self.health_table.cellDoubleClicked.connect(lambda row, _col: self.edit_health_row(row, tabs))
+        self.role.currentIndexChanged.connect(self.refresh_health_table)
+        tabs.addTab(health_page, "% HP damage")
+        self.refresh_health_table()
+        review = QTextEdit()
+        review.setReadOnly(True)
+        review.setPlainText("Needs review — saved for your next pass\n\n" + "\n\n".join(
+            f"{item['champion']} · {LABELS[item['trait']]}: {item['question']}"
+            for item in self.library.health_damage.get("pending_review", [])))
+        tabs.addTab(review, "Needs review")
         self.load_profile()
         if champion_id in inverse:
             self.champion.setCurrentIndex(self.champion.findData(inverse[champion_id]))
@@ -246,6 +275,7 @@ class TraitDialog(QDialog):
                     "damage_per_min": ("Hőssebzés", "/perc", 1500),
                     "mitigated_per_min": ("Enyhített sebzés", "/perc", 3000),
                     "taken_per_min": ("Kapott sebzés", "/perc", 3000),
+                    "self_heal_per_min": ("Self-healing", "/perc", 1500),
                     "healing_per_min": ("Gyógyítás összesen", "/perc", 1500),
                     "ally_heal_per_min": ("Csapattárs gyógyítása", "/perc", 1500),
                     "ally_shield_per_min": ("Csapattárs pajzsolása", "/perc", 1500),
@@ -384,3 +414,41 @@ class TraitDialog(QDialog):
             w._remember_ui_preference(key, value)
         w._invalidate_recommendations()
         self.accept()
+
+
+    def refresh_health_table(self):
+        table = self.health_table
+        table.setSortingEnabled(False)
+        table.setRowCount(self.champion.count())
+        keys = ("max_health_damage", "current_health_damage", "missing_health_damage")
+        for row in range(self.champion.count()):
+            riot = self.champion.itemData(row)
+            profile = self.library.profile(riot, self.role.currentIndex(), self.tier)
+            review = self.library.health_damage.get("champions", {}).get(str(riot), {})
+            texts = [self.champion.itemText(row)] + [f"{profile['values'][key]:g}/5" if key in profile["values"] else "—" for key in keys]
+            texts += ["Needs review" if review.get("status") == "needs_review" else "Ability estimate"]
+            for col, text in enumerate(texts):
+                item = QTableWidgetItem(text)
+                item.setData(Qt.ItemDataRole.UserRole, riot)
+                item.setToolTip(profile["sources"].get(keys[col-1], "") if 1 <= col <= 3 else review.get("source", ""))
+                table.setItem(row, col, item)
+        table.setSortingEnabled(True)
+        table.sortItems(0)
+        if table.rowCount():
+            table.setCurrentCell(0, 0)
+            self.show_health_evidence(0)
+
+    def show_health_evidence(self, row):
+        item = self.health_table.item(row, 0)
+        if item is None:
+            return
+        review = self.library.health_damage.get("champions", {}).get(str(item.data(Qt.ItemDataRole.UserRole)), {})
+        self.health_evidence.setPlainText(review.get("source", "") + "\n" + "\n".join(
+            LABELS[key]+": "+reason for key, reason in review.get("reasons", {}).items()) + "\n\nOriginal Riot tooltip (English)\n" + "\n".join(
+            entry["slot"]+": "+entry["text"] for entry in review.get("evidence", [])))
+
+    def edit_health_row(self, row, tabs):
+        item = self.health_table.item(row, 0)
+        if item:
+            self.champion.setCurrentIndex(self.champion.findData(item.data(Qt.ItemDataRole.UserRole)))
+            tabs.setCurrentIndex(2)

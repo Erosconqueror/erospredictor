@@ -1,6 +1,8 @@
 """Detailed view for a prediction focus or the selection plus ranked five."""
 
-from PyQt6.QtWidgets import QDialog, QDialogButtonBox, QTextBrowser, QVBoxLayout
+from services.localization import bind
+from PyQt6.QtWidgets import QPushButton as NativeButton
+from view.localized_widgets import QDialog, QDialogButtonBox, QTextBrowser, QVBoxLayout
 from services.explanation_format import explanations_html
 
 
@@ -19,6 +21,6 @@ class ExplanationDialog(QDialog):
         self.details.setHtml(explanations_html(records, champion_names))
         layout.addWidget(self.details)
         close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        close.button(QDialogButtonBox.StandardButton.Close).setText("Bezárás")
+        bind(close.button(QDialogButtonBox.StandardButton.Close), "setText", "Bezárás", NativeButton.setText)
         close.rejected.connect(self.reject)
         layout.addWidget(close)

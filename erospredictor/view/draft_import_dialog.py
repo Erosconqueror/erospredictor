@@ -1,8 +1,10 @@
 """Review local-client picks before replacing the editable draft."""
 
+from services.localization import bind
+from PyQt6.QtWidgets import QPushButton as NativeButton
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import (
+from view.localized_widgets import (
     QComboBox, QDialog, QDialogButtonBox, QHeaderView, QLabel,
     QTableWidget, QTableWidgetItem, QVBoxLayout, QHBoxLayout,
 )
@@ -96,8 +98,8 @@ class DraftImportDialog(QDialog):
         replace_note.setWordWrap(True)
         layout.addWidget(replace_note)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        self.buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Draft kitöltése")
-        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Mégse")
+        bind(self.buttons.button(QDialogButtonBox.StandardButton.Ok), "setText", "Draft kitöltése", NativeButton.setText)
+        bind(self.buttons.button(QDialogButtonBox.StandardButton.Cancel), "setText", "Mégse", NativeButton.setText)
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         layout.addWidget(self.buttons)

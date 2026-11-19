@@ -1,10 +1,12 @@
-from PyQt6.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, 
+from view.localized_widgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
                              QPushButton, QLabel, QComboBox, QApplication, 
                              QCheckBox, QGroupBox, QProgressBar, QFrame, 
                              QButtonGroup, QDialog, QTextEdit, QScrollArea, QCompleter,
                              QFileDialog, QMenu)
 from PyQt6.QtCore import Qt, QSize, QThread, QTimer
-from PyQt6.QtGui import QIcon, QAction, QKeySequence
+from PyQt6.QtGui import QIcon, QKeySequence
+from view.localized_widgets import QAction
+from services.localization import set_language
 from configs import TARGET_TIERS, CHAMPION_COUNT
 from html import escape
 from dataclasses import replace
@@ -23,6 +25,7 @@ class MainWindow(QMainWindow):
     """Main graphical user interface for the application."""
 
     def __init__(self, champ_names: list, name_map: dict): 
+        set_language(load_ui_preferences().get("language", "en"))
         super().__init__()
         
         self.champ_names = champ_names
@@ -590,7 +593,9 @@ class MainWindow(QMainWindow):
         pool_row.addWidget(QLabel("Hőspool:"))
         self.cb_pool = QComboBox()
         self.cb_pool.setFixedWidth(220)
-        self.cb_pool.addItems([ALL_MINE] + sorted(self._pool_library["lists"]))
+        self.cb_pool.addItem(ALL_MINE)
+        for name in sorted(self._pool_library["lists"]):
+            self.cb_pool.addRawItem(name)
         pool_row.addWidget(self.cb_pool, 1)
         self.chk_pool_only = QCheckBox("Csak ebből ajánlj")
         pool_row.addWidget(self.chk_pool_only)
@@ -664,7 +669,7 @@ class MainWindow(QMainWindow):
         from services.champion_traits import TraitLibrary, DATA
         paths = (DATA / "champion_trait_basics.json", DATA / "champion_trait_observations.json",
                  DATA / "champion_mobility_profiles.json", DATA / "champion_control_profiles.json",
-                 DATA / "champion_damage_shape_profiles.json")
+                 DATA / "champion_damage_shape_profiles.json", DATA / "champion_health_damage_profiles.json")
         stamp = tuple(path.stat().st_mtime_ns if path.exists() else None for path in paths)
         cached = self._trait_library_cache
         if cached is None or cached[0] != stamp:
@@ -729,7 +734,9 @@ class MainWindow(QMainWindow):
             combo.addItem(QIcon(f"assets/icons/{cid}.png"), name)
             
         combo.setEditable(True)
-        combo.lineEdit().setPlaceholderText("Gépelj...") 
+        from services.localization import bind
+        from PyQt6.QtWidgets import QLineEdit as NativeLineEdit
+        bind(combo.lineEdit(), "placeholder", "Gépelj...", NativeLineEdit.setPlaceholderText)
         combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         
 
@@ -1492,7 +1499,9 @@ class MainWindow(QMainWindow):
         self._pool_library = dialog.document
         self.cb_pool.blockSignals(True)
         self.cb_pool.clear()
-        self.cb_pool.addItems([ALL_MINE] + sorted(self._pool_library["lists"]))
+        self.cb_pool.addItem(ALL_MINE)
+        for name in sorted(self._pool_library["lists"]):
+            self.cb_pool.addRawItem(name)
         self.cb_pool.setCurrentText(selected if selected in [ALL_MINE] + list(self._pool_library["lists"]) else ALL_MINE)
         self.cb_pool.blockSignals(False)
         self._remember_ui_preference("active_pool", self.cb_pool.currentText())

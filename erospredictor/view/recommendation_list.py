@@ -1,7 +1,7 @@
 """Scroll the whole recommendation document instead of sizing a long label."""
 
 from PyQt6.QtCore import pyqtSignal
-from PyQt6.QtWidgets import QTextBrowser
+from view.localized_widgets import QTextBrowser
 
 
 class RecommendationList(QTextBrowser):

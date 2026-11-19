@@ -3,7 +3,7 @@
 from html import escape
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import (QComboBox, QDialog, QHBoxLayout, QLabel, QPushButton,
+from view.localized_widgets import (QComboBox, QDialog, QHBoxLayout, QLabel, QPushButton,
                              QTextBrowser, QVBoxLayout)
 
 from services.ban_advisor import MIN_MATCHUP_SAMPLE, MIN_PERSONAL_SAMPLE

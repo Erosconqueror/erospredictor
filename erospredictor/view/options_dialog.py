@@ -1,6 +1,8 @@
 """Keep occasional controls out of the draft's main decision flow."""
 
-from PyQt6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QLabel, QTabWidget, QVBoxLayout, QWidget
+from services.localization import bind
+from PyQt6.QtWidgets import QPushButton as NativeButton
+from view.localized_widgets import QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QTabWidget, QVBoxLayout, QWidget
 
 
 class OptionsDialog(QDialog):
@@ -33,6 +35,21 @@ class OptionsDialog(QDialog):
         tabs.addTab(client, "LoL-kliens")
         appearance = QWidget()
         appearance_layout = QVBoxLayout(appearance)
+        from services.localization import language, set_language
+        self.language_combo = QComboBox()
+        self.language_combo.addItem("English", "en")
+        self.language_combo.addItem("Magyar", "hu")
+        self.language_combo.setCurrentIndex(self.language_combo.findData(language()))
+        language_form = QFormLayout()
+        language_form.addRow("Nyelv", self.language_combo)
+        appearance_layout.addLayout(language_form)
+        def change_language():
+            code = self.language_combo.currentData()
+            set_language(code)
+            window._remember_ui_preference("language", code)
+            window._invalidate_recommendations()
+            window._reset_dash()
+        self.language_combo.currentIndexChanged.connect(change_language)
         appearance_layout.addWidget(window.chk_compact_hud)
         appearance_note = QLabel("Csak a megjelenést módosítja. A draftkövetés külön kapcsolható.")
         appearance_note.setWordWrap(True)
@@ -58,6 +75,6 @@ class OptionsDialog(QDialog):
         self.preferences_notice.hide()
         layout.addWidget(self.preferences_notice)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        buttons.button(QDialogButtonBox.StandardButton.Close).setText("Bezárás")
+        bind(buttons.button(QDialogButtonBox.StandardButton.Close), "setText", "Bezárás", NativeButton.setText)
         buttons.rejected.connect(self.close)
         layout.addWidget(buttons)

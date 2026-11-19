@@ -1,7 +1,7 @@
 """Two reversible arrangements of the same controls and draft state."""
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QWIDGETSIZE_MAX, QVBoxLayout, QSizePolicy
+from view.localized_widgets import QWIDGETSIZE_MAX, QVBoxLayout, QSizePolicy
 
 
 def apply_layout(window, compact):

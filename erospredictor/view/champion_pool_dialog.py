@@ -1,9 +1,11 @@
 """One editor for played, comfort, learning and named champion lists."""
 
+from services.localization import bind
+from PyQt6.QtWidgets import QPushButton as NativeButton
 from copy import deepcopy
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHBoxLayout,
+from view.localized_widgets import (QComboBox, QDialog, QDialogButtonBox, QHBoxLayout,
     QHeaderView, QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
 
 from services.champion_pools import ALL_MINE, TAGS, include_history, save_library
@@ -22,7 +24,9 @@ class ChampionPoolDialog(QDialog):
         layout.addWidget(intro)
         row = QHBoxLayout()
         self.lists = QComboBox()
-        self.lists.addItems([ALL_MINE] + sorted(document["lists"]))
+        self.lists.addItem(ALL_MINE)
+        for name in sorted(document["lists"]):
+            self.lists.addRawItem(name)
         self.lists.currentTextChanged.connect(self._list_changed)
         row.addWidget(self.lists, 1)
         self.new_name = QLineEdit()
@@ -57,8 +61,8 @@ class ChampionPoolDialog(QDialog):
         row.addWidget(history_button)
         layout.addLayout(row)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
-        buttons.button(QDialogButtonBox.StandardButton.Save).setText("Mentés")
-        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Mégse")
+        bind(buttons.button(QDialogButtonBox.StandardButton.Save), "setText", "Mentés", NativeButton.setText)
+        bind(buttons.button(QDialogButtonBox.StandardButton.Cancel), "setText", "Mégse", NativeButton.setText)
         buttons.accepted.connect(self._save)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
@@ -114,7 +118,7 @@ class ChampionPoolDialog(QDialog):
 
     def _list_changed(self, name):
         self._capture()
-        self._current_list = name
+        self._current_list = self.lists.currentText()
         self._populate()
 
     def _add_list(self):
@@ -124,7 +128,7 @@ class ChampionPoolDialog(QDialog):
             return
         self._capture()
         self.document["lists"][name] = []
-        self.lists.addItem(name)
+        self.lists.addRawItem(name)
         self.lists.setCurrentText(name)
         self.new_name.clear()
         self.status.clear()

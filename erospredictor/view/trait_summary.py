@@ -1,5 +1,6 @@
 """Compact descriptive chips beside prediction, with evidence in tooltips."""
 
+from services.localization import tr
 from html import escape
 from functools import lru_cache
 
@@ -42,6 +43,7 @@ def _chip_image(text, tone, score):
 
 
 def chip_html(label, tone, score=3, tooltip="", href=None):
+    label, tooltip = tr(label), tr(tooltip)
     prefix = ""
     uri, width, height = _chip_image(prefix+label, tone, round(score, 2))
     html = (f"<img src='{uri}' width='{width}' height='{height}' "
@@ -57,7 +59,7 @@ def summary_html(summary, title, color):
         html += "<br>"
     for tag in summary.get("tags", []):
         tone = "descriptive" if tag["descriptive"] else "positive" if tag["direction"] == "high" else "negative"
-        html += chip_html(tag["label"], tone, tag["score"]) + " "
+        html += chip_html(tag["label"], tone, tag["score"], tag.get("tooltip", "")) + " "
         tooltip.append(f"{tag['label']}: {tag['score']:.2f}/5; referenciaátlag {tag['mean']:.2f}/5; "
                        f"eltérés {tag['delta']:+.2f}; {tag['known']}/{summary['picks']} ismert profil.")
         if tag.get("tooltip"):

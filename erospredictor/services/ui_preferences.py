@@ -14,6 +14,8 @@ def validated(values):
     for key, value in values.items():
         if key in BOOLEAN_KEYS and isinstance(value, bool):
             result[key] = value
+        elif key == "language" and value in ("en", "hu"):
+            result[key] = value
         elif key == "trait_minimum" and type(value) is int and 1 <= value <= 5:
             result[key] = value
         elif key == "trait_filters" and isinstance(value, list):
