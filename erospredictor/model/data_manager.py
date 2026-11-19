@@ -70,6 +70,13 @@ class DataManager:
         from services.trait_store import read_observations
         return read_observations(self.conn, patches, tiers, region)
 
+    def get_trait_patches(self):
+        import re
+        with self.conn.cursor() as cursor:
+            cursor.execute("SELECT DISTINCT patch FROM champion_trait_aggregates WHERE version = 1")
+            patches = [row[0] for row in cursor.fetchall() if re.fullmatch(r"\d+\.\d+", row[0])]
+        return sorted(patches, key=lambda patch: tuple(map(int, patch.split('.'))))
+
     def get_match(self, match_id: str) -> dict:
         """Retrieves a single match record by ID."""
         with self.conn.cursor() as cur:

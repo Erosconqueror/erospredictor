@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 from services.update_progress import atomic_json
 from services.trait_metrics import (DAMAGE_KEYS, POSITIVE_DAMAGE_KEYS, PHASE_PREFIX,
-    damage_rate, phase_profiles, tag_priority, balanced_damage_score)
+    damage_rate, phase_profiles, phase_status, tag_priority, balanced_damage_score)
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 LABELS = {"frontline": "Frontline", "engage": "Engage", "follow_up": "Follow-up",
@@ -96,12 +96,15 @@ def merge_metrics(first, second):
     return result
 
 
-def export_observations(db, patches, path, tiers=None, region=None):
+def export_observations(db, patches, path, tiers=None, region=None, report=None):
     query = getattr(db, "get_trait_aggregates", None)
     if not callable(query):
         return False
     patches = sorted(set(patches), key=lambda p: tuple(map(int, p.split("."))))[-5:]
     rows = query(patches, tiers=tiers, region=region)
+    if report is not None:
+        report.update(patches=patches, rows=len(rows), phase_samples=sum(
+            value[1] for row in rows for key, value in row.get("metrics", {}).items() if key.startswith(PHASE_PREFIX)))
     atomic_json(path, {"version": 1, "patches": patches, "rows": rows,
                        "method": "unweighted_observation_sums", "region": region})
     return True
@@ -222,7 +225,7 @@ class TraitLibrary:
                     values[key], sources[key] = float(value), "kézzel megadott"
         # Observations stay descriptive: no CC 'difficulty' or HP-damage inference.
         return {"values": values, "sources": sources, "metrics": measured,
-                "damage_details": damage_details, "phase_details": phases,
+                "damage_details": damage_details, "phase_details": phases, "phase_status": phase_status(measured),
                 "samples": max((value[1] for value in measured.values()), default=0),
                 "attack_range": base.get("stats", {}).get("attackrange"), "name": base.get("name", str(riot))}
 
@@ -289,7 +292,8 @@ def team_summary(profiles):
         combined = {kind: {field: sum(d[kind][field] for d in cohort) for field in ("dpm", "baseline")}
                     for kind in ("physical", "magic", "overall")}
         balance = balanced_damage_score(combined)
-        result["balanced_damage"] = dict(score=balance, known=len(cohort) if balance is not None else 0,
+        result["balanced_damage"] = dict(score=balance, known=len(cohort),
+            status="Nem éri el a küszöböt" if balance is None else "",
             detail="Az ismert hősök összeadott DPM-je alapján: " + "; ".join(
                 f"{kind}: {detail['dpm']:.1f}/perc, átlag {detail['baseline']:.1f}/perc" for kind, detail in combined.items())
                 + ("; részben régi arány × DPM becslés" if any(d[kind]["estimated"] for d in cohort
@@ -297,6 +301,13 @@ def team_summary(profiles):
     for phase in ("early", "mid", "late"):
         details = [p.get("phase_details", {}).get(phase) for p in profiles]
         details = [detail for detail in details if detail]
+        if not details:
+            statuses = [p.get("phase_status", {}).get(phase) for p in profiles]
+            statuses = [status for status in statuses if status]
+            if statuses:
+                texts = {status["text"] for status in statuses}
+                result[phase]["status"] = next(iter(texts)) if len(texts) == 1 else "Eltérés nem igazolható"
+                result[phase]["detail"] = "\n".join(status["detail"] for status in statuses)
         if details:
             delta = sum(detail["delta"] for detail in details)/len(details)
             result[phase]["score"] = max(1, min(5, 3+delta/.05))

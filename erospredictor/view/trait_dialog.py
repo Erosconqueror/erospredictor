@@ -55,10 +55,12 @@ class TraitDialog(QDialog):
                 bar.setRange(0, 50)
                 score = value["score"]
                 bar.setValue(round(score*10) if score is not None else 0)
-                bar.setFormat(f"{score:.1f}/5 · {value['known']}/5 ismert" if score is not None else "Nincs adat")
+                missing = ("Mérés még nincs / kevés" if key in ("cc_use", "team_sustain", "physical_damage", "magic_damage", "overall_damage")
+                           else "Profil nincs megadva")
+                bar.setFormat(f"{score:.1f}/5 · {value['known']}/5 ismert" if score is not None else value.get("status", missing))
                 bar.setStyleSheet("QProgressBar { background: #242936; border: 1px solid #485064; border-radius: 3px; color: white; text-align: center; min-height: 22px;}"
                                   f"QProgressBar::chunk {{ background: {color}; width: 12px; margin: 1px; border-radius: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }}")
-                bar.setToolTip("Kísérleti profilösszesítés, nem győzelmi esély. A hiányzó profil nem nulla érték.")
+                bar.setToolTip(value.get("detail", "") + "\nKísérleti profilösszesítés, nem győzelmi esély. A hiányzó profil nem nulla érték.")
                 grid.addWidget(bar, row, col*2+1)
             mix = " · ".join(f"{key}: {value}" for key, value in summary["range_mix"].items())
             grid.addWidget(QLabel(mix), len(LABELS)+1, col*2, 1, 2)

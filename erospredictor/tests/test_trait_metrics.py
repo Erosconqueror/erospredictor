@@ -4,6 +4,27 @@ from services.champion_traits import TraitLibrary, extract_observations, team_su
 
 
 class TraitMetricTests(unittest.TestCase):
+    def test_missing_phase_data_is_distinguished_from_insufficient_or_neutral_data(self):
+        from services.trait_metrics import phase_status
+        old = phase_status({"observed_win_early": [500, 1000]})
+        self.assertEqual(old["early"]["text"], "23/34-es mérés még nincs")
+        small = phase_status({PHASE_PREFIX+"early": [5, 10]})
+        self.assertIn("10/300", small["early"]["text"])
+        neutral = {PHASE_PREFIX+key: [500, 1000] for key in ("early", "mid", "late")}
+        self.assertEqual(phase_status(neutral)["mid"]["text"], "Nincs nagy WR-eltérés")
+        library = TraitLibrary({}, {"patches": ["16.7"], "rows": [dict(patch="16.7", tier="GOLD",
+            champion=1, role=0, metrics=neutral)]}, {}, {})
+        summary = team_summary([library.profile("1", 0, "GOLD")])
+        self.assertEqual(summary["early"]["status"], "Nincs nagy WR-eltérés")
+
+    def test_failed_balance_condition_is_not_reported_as_missing_measurements(self):
+        details = {kind: dict(dpm=value, baseline=200, samples=100, estimated=False)
+                   for kind, value in (("physical", 500), ("magic", 10), ("overall", 510))}
+        balance = team_summary([dict(values={}, damage_details=details)])["balanced_damage"]
+        self.assertIsNone(balance["score"])
+        self.assertEqual(balance["known"], 1)
+        self.assertEqual(balance["status"], "Nem éri el a küszöböt")
+
     def test_team_balance_is_excluded_when_either_damage_type_is_lacking(self):
         from services.champion_traits import recommendation_team_digest
         for weak_kind in ("physical", "magic"):

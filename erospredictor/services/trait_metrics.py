@@ -60,6 +60,24 @@ def phase_profiles(metrics):
     return result
 
 
+def phase_status(metrics):
+    counts = {phase: metrics.get(PHASE_PREFIX+phase, (0, 0))[1] for phase in PHASES}
+    n = sum(counts.values())
+    result = {}
+    for phase, count in counts.items():
+        if not n:
+            text = "23/34-es mérés még nincs"
+        elif n < 300:
+            text = f"Kevés minta: {n}/300"
+        elif count < 100 or n-count < 100:
+            text = "Kevés szakaszminta"
+        else:
+            text = "Nincs nagy WR-eltérés"
+        result[phase] = dict(text=text, detail=f"Új 23/34 perces adatok: összesen n={n}, {phase} n={count}. "
+            "Az export csak a már gyűjtött mezőket adja át. A régi 20/30-as bontás nem alakítható át pontosan.")
+    return result
+
+
 def tag_priority(item):
     key = item.get("key")
     if key in DAMAGE_KEYS:

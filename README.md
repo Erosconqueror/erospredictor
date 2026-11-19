@@ -773,6 +773,12 @@ is kiegyensúlyozott lehet. Mindkét címke csak pozitívként jelenik meg; a
 sebzéstípus-hiányok prioritása továbbra is magasabb. Nem változtatnak winrate-et.
 Csapatszinten a fizikai vagy mágikus sebzéshiány kizárja a kiegyensúlyozott
 sebzés címkét, már a címkekeret alkalmazása előtt, mindkét összegző felületen.
+A részletes csapatelemzés külön jelzi a hiányzó 23/34-es mérést, az elégtelen
+mintát és a nagy WR-eltérés hiányát. Adatokkal rendelkező, de a balanced
+feltételt nem teljesítő csapatnál „Nem éri el a küszöböt” látszik, nem „Nincs adat”.
+Az önálló export alapból az adatbázis megfigyeléseinek legfrissebb öt patchét
+választja, nem egy esetleg régi futás runtime-konfigurációját. A `--patches`
+felülírja ezt. Az export kiírja a patchablakot és az új 23/34-es minták számát.
 Nincs további Riot-kérés vagy timeline-letöltés. Hiányzó mező nem nulla minta.
 
 Az additív `champion_trait_aggregates` táblában verzió, patch, régió, rang,
