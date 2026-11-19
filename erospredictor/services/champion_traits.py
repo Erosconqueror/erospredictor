@@ -491,6 +491,20 @@ def composition_outliers(library, picks, tier="MIXED", distributions=None, limit
                     "Nincs nagy eltérés a profilreferenciától."}
 
 
+def display_candidates(candidates, profiles, team=False):
+    """Eligibility only: preserve the existing selection priority and budgets."""
+    cc_keys = {"cc", "hard_cc", "soft_cc", "cc_access"}
+    observed_cc = any(p.get("metrics", {}).get("cc_seconds_per_min", [0,0])[1] >= 30
+                      and p["values"].get("cc_use", 0) >= 3.5
+                      and p["values"].get("cc", 0) >= 3.5 for p in profiles)
+    return [item for item in candidates if not (
+        item.get("key") == "cc_use"
+        or item.get("key") == "team_sustain" and item.get("tone") == "negative"
+        or not team and item.get("parents")
+        or (item.get("key") in cc_keys or cc_keys.intersection(item.get("parents", [])))
+           and (not observed_cc or item.get("tone") == "negative"))]
+
+
 def _balanced_tags(candidates, team=False):
     """Hero cap 3/2 or 2/3; team cap 5/3, 3/5 or 4/4. No forced filling."""
     if team and any(item.get("key") in DAMAGE_KEYS and item.get("tone") == "negative" for item in candidates):
@@ -543,7 +557,7 @@ def composition_summary(library, picks, tier="MIXED", distributions=None):
     candidates += deficit(library, profiles, tier)
     candidates += combinations(team_summary(profiles), len(picks))
     candidates = filter_tags(library, candidates, tier, team=True)
-    return dict(result, tags=_balanced_tags(candidates, team=True))
+    return dict(result, tags=_balanced_tags(display_candidates(candidates, profiles, team=True), team=True))
 
 
 def recommendation_badges(library, riot, role, tier, distributions=None):
@@ -587,9 +601,8 @@ def recommendation_badges(library, riot, role, tier, distributions=None):
                            "score": value,
                            "measured": profile.get("evidence", {}).get(key) == "measured",
                            "tooltip": f"{value:.2f}/5 · {profile['sources'].get(key, 'kísérleti profil')}"})
-    candidates += combinations(team_summary([profile]))
     from services.hp_stacker import filter_tags
-    return _balanced_tags(filter_tags(library, candidates, tier))
+    return _balanced_tags(display_candidates(filter_tags(library, candidates, tier), [profile]))
 
 
 def recommendation_team_digest(library, picks, tier, distributions=None):
@@ -626,7 +639,7 @@ def recommendation_team_digest(library, picks, tier, distributions=None):
     candidates += deficit(library, profiles, tier)
     candidates += combinations(summary, len(picks))
     candidates = filter_tags(library, candidates, tier, team=True)
-    selected = _balanced_tags(candidates, team=True)
+    selected = _balanced_tags(display_candidates(candidates, profiles, team=True), team=True)
     return {"character": [tag["label"] for tag in selected if tag["tone"] != "negative"],
             "needs": [tag["label"] for tag in selected if tag["tone"] == "negative"],
             "character_tags": [tag for tag in selected if tag["tone"] != "negative"],

@@ -406,7 +406,7 @@ class MainWindow(QMainWindow):
         wr_layout.addWidget(self.lbl_blue_wr)
         self.lbl_focus_gain = QLabel()
         self.lbl_focus_gain.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.lbl_focus_gain.setToolTip("A fókuszhős és az üres fókuszpozíció nyerési esélyének különbsége, százalékpontban.")
+        self.lbl_focus_gain.setToolTip("Change versus empty slot")
         wr_layout.addWidget(self.lbl_focus_gain)
         wr_layout.addWidget(self.lbl_red_wr)
         dash_layout.addWidget(self.wr_container)
@@ -1049,9 +1049,7 @@ class MainWindow(QMainWindow):
             if digest is not None and self.chk_traits.isChecked():
                 from view.trait_summary import digest_html
                 self.lbl_recommend_team.setText(digest_html(digest))
-                self.lbl_recommend_team.setToolTip("\n".join([digest.get("note", "")] +
-                    [f"{tag['label']}: {tag['score']:.2f}/5 · {tag.get('tooltip', '')} · kísérleti csapatprofil"
-                     for key in ("character_tags", "need_tags") for tag in digest.get(key, [])]))
+                self.lbl_recommend_team.setToolTip("Team strengths and needs")
                 self.lbl_recommend_team.show()
             if enabled:
                 self._display_optional_effects(effects, error)
@@ -1111,18 +1109,16 @@ class MainWindow(QMainWindow):
             left = f"border-left: 2px solid {frame_color};"
             right = f"border-right: 2px solid {frame_color};"
             html += f"<tr bgcolor='{row_color}'>"
-            html += f"<td style='width: 45px; {frame} {left}'><img src='assets/icons/{cid}.png' width='38' height='38' style='border-radius: 6px;'></td>"
+            html += f"<td valign='top' style='width: 45px; {frame} {left}'><img src='assets/icons/{cid}.png' width='38' height='38' style='border-radius: 6px;'></td>"
             html += (f"<td style='font-size: 18px; font-weight: bold; text-align: left; {frame}'>"
                      f"<a href='champion:{cid}' style='color: {name_color}; text-decoration: none;'>{name}</a>")
             details = []
             if rec.get("experimental_badges") and self.chk_traits.isChecked():
                 badges = []
-                from view.trait_summary import chip_html
-                for badge in rec["experimental_badges"][:5]:
+                from view.trait_summary import chip_html, short_hint, ordered_tags
+                for badge in ordered_tags(rec["experimental_badges"][:5]):
                     tone = badge["tone"]
-                    tooltip = badge.get('tooltip', '')
-                    if badge['label'] in rec.get('experimental_tags', ()) and rec.get('experimental_fit'):
-                        tooltip += ' · Kiegészíti a jelenlegi csapatot.'
+                    tooltip = short_hint(badge)
                     badges.append(chip_html(badge['label'], tone, badge.get('score', 3), tooltip, f"traits:{cid}"))
                 details.append(" ".join(badges))
             elif rec.get("experimental_tags") and self.chk_traits.isChecked():
@@ -1144,9 +1140,7 @@ class MainWindow(QMainWindow):
                     details.append(f"<span style='color: #CDD6E5;'>{summary}</span>")
                 elif marker == "good":
                     details.append("<span style='color: #FFD166;'>★</span>")
-            full_tag_row = bool(rec.get("experimental_badges") and self.chk_traits.isChecked())
-            if not full_tag_row:
-                html += "<br><span style='font-size: 10px;'>" + (" · ".join(details) or "&nbsp;") + "</span>"
+            html += "<br><span style='font-size: 10px;'>" + (" · ".join(details) or "&nbsp;") + "</span>"
             html += "</td>"
             blind = []
             if rec.get("blind") is not None:
@@ -1161,18 +1155,15 @@ class MainWindow(QMainWindow):
             delta = rec.get("candidate_delta_pp")
             gain = (f" <span style='font-size: 12px; color: {self._effect_color(delta)};'>"
                     f"{delta:+.2f}%</span>" if isinstance(delta, (int, float)) else "")
-            html += (f"<td width='220' style='font-size: 18px; color: {color}; font-weight: bold; text-align: right; white-space: nowrap; {frame} {right}'>"
+            html += (f"<td valign='top' width='220' style='font-size: 18px; color: {color}; font-weight: bold; text-align: right; white-space: nowrap; {frame} {right}'>"
                      f"{wr:.2f}%{gain}<br><span style='font-size: 10px; font-weight: normal;'>{blind_line}</span></td>")
             html += "</tr>"
-            if full_tag_row:
-                html += (f"<tr bgcolor='{row_color}'><td colspan='3' style='font-size:10px; {frame} {left} {right}'>"
-                         + " · ".join(details) + "</td></tr>")
         html += "</table>"
         self.lbl_recommend.setText(html)
         self.lbl_counterpick.setText(f"{len(self._last_recommendations)} ajánlás" +
             (" · Counterpick: <b>Lane</b> · Más role" if has_counterpick else ""))
         self.lbl_counterpick.setVisible(bool(self._last_recommendations))
-        self.lbl_recommend.setToolTip("A winrate melletti előjeles érték a pickkel és az üres fókuszpozícióval becsült nyerési esély különbsége, százalékpontban. Zöld: javulás; piros: romlás.")
+        self.lbl_recommend.setToolTip("Win chance; change versus empty slot")
         self.scroll_recommend.show()
 
     def _current_effects_context(self):

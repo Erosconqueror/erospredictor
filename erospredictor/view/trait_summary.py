@@ -52,32 +52,52 @@ def chip_html(label, tone, score=3, tooltip="", href=None):
             if href else html)
 
 
+def ordered_tags(tags):
+    # Reorder the already selected set; selection priorities stay untouched.
+    return sorted(tags, key=lambda tag: tag.get("tone", "negative" if tag.get("direction") == "low" and not tag.get("descriptive") else "positive") == "negative")
+
+
+def short_hint(tag):
+    hints = {
+        "frontline":"Absorbs incoming damage", "engage":"Starts fights", "peel":"Protects teammates",
+        "cc":"Controls enemies in fights", "hard_cc":"Stops enemy actions", "soft_cc":"Slows enemy movement",
+        "cc_access":"Easy-to-land control", "burst":"Quick damage", "sustained":"Continuous damage",
+        "percent_health":"Damage scales with enemy HP", "hp_stacking":"Frequent high-HP builds",
+        "physical_damage":"Physical damage output", "magic_damage":"Magic damage output",
+        "overall_damage":"Total damage output", "balanced_damage":"Mixed damage output",
+        "team_sustain":"Ally healing and shields", "aoe_damage":"Hits multiple enemies",
+        "single_target_damage":"Focused target damage", "waveclear":"Clears minion waves", "poke":"Harasses from distance",
+        "mobility":"Movement during fights", "map_presence":"Reaches distant fights",
+        "range":"Effective combat distance", "reach":"Long-distance threat", "spacing":"Keeps enemies away",
+        "early":"Short-game results", "mid":"Mid-game results", "late":"Long-game results",
+        "wombo_combo":"Engage + CC + AoE", "pick_potential":"Map presence + burst",
+        "front_to_back":"Frontline + peel + damage", "tank_shred":"% HP + sustained damage",
+        "poke_pressure":"Poke + long reach", "can_be_kited":"Short range + low engage",
+        "fragile_engage":"Engage + weak frontline", "good_peel":"CC + healing/shields"}
+    return tr(hints.get(tag.get("key"), "Champion trait"))
+
+
 def summary_html(summary, title, color):
-    html = f"<b style='color:{color};'>{escape(title)}</b>"
-    tooltip = [summary.get("note", "")]
+    html = f"<b style='color:{color};'>{escape(tr(title))}</b>"
     if summary.get("tags"):
         html += "<br>"
-    for tag in summary.get("tags", []):
+    for tag in ordered_tags(summary.get("tags", [])):
         tone = "descriptive" if tag["descriptive"] else "positive" if tag["direction"] == "high" else "negative"
-        html += chip_html(tag["label"], tone, tag["score"], tag.get("tooltip", "")) + " "
-        tooltip.append(f"{tag['label']}: {tag['score']:.2f}/5; referenciaátlag {tag['mean']:.2f}/5; "
-                       f"eltérés {tag['delta']:+.2f}; {tag['known']}/{summary['picks']} ismert profil.")
-        if tag.get("tooltip"):
-            tooltip.append(tag["tooltip"])
+        html += chip_html(tag["label"], tone, tag["score"], short_hint(tag)) + " "
     if not summary.get("tags"):
-        html += "<br><span style='color:#A0A0B5;'>" + escape(summary.get("note", "Nincs adat")) + "</span>"
-    html += f"<br><span style='font-size:10px;color:#9CA7BB;'>Kísérleti profil · {summary.get('picks', 0)}/5 hős</span>"
-    return html, "\n".join(tooltip)
+        empty = "Profile unavailable" if "nem elérhető" in summary.get("note", "") else "No standout traits"
+        html += "<br><span style='color:#A0A0B5;'>" + escape(tr(empty)) + "</span>"
+    return html, tr("Team strengths and weaknesses")
 
 
 def digest_html(digest):
     if not digest.get("character") and not digest.get("needs"):
-        return "<span style='color:#9CA7BB;'>" + escape(digest.get("note", "Kevés profiladat.")) + "</span>"
+        return "<span style='color:#9CA7BB;'>" + escape(tr("No standout traits")) + "</span>"
     lines = []
-    for key, fallback, caption, tone in (("character_tags", "character", "Csapat", "positive"),
-                                         ("need_tags", "needs", "Szükség lehet", "negative")):
+    for key, fallback, caption, tone in (("character_tags", "character", "Strengths", "positive"),
+                                         ("need_tags", "needs", "Needs", "negative")):
         tags = digest.get(key, [{"label": label, "score": 3} for label in digest.get(fallback, [])])
         if tags:
-            lines.append(f"<b>{caption}:</b> " + " ".join(chip_html(tag["label"], tag.get("tone", tone),
-                         tag.get("score", 3), tag.get("tooltip") or f"{tag.get('score', 3):.2f}/5 · kísérleti csapatprofil") for tag in tags))
+            lines.append(f"<b>{tr(caption)}:</b> " + " ".join(chip_html(tag["label"], tag.get("tone", tone),
+                         tag.get("score", 3), short_hint(tag)) for tag in tags))
     return "<br>".join(lines)

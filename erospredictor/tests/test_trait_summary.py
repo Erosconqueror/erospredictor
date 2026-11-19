@@ -43,10 +43,10 @@ class DeviationTests(unittest.TestCase):
         keys = [key for key in LABELS if key not in ("range", "reach", "spacing")]
         for positives, negatives in ((8, 3), (3, 8), (3, 3), (8, 0)):
             with self.subTest(positives=positives, negatives=negatives):
-                values = dict.fromkeys(keys[:positives], 5)
-                values.update(dict.fromkeys(keys[positives:positives+negatives], 1))
-                library = TraitLibrary({}, {}, {"1": {"all": values}})
-                badges = recommendation_badges(library, "1", 0, "MIXED")
+                from services.champion_traits import _balanced_tags
+                candidates = [dict(key=f"p{i}",tone="positive",priority=1,extreme=True) for i in range(positives)]
+                candidates += [dict(key=f"n{i}",tone="negative",priority=1,extreme=True) for i in range(negatives)]
+                badges = _balanced_tags(candidates)
                 plus = sum(tag["tone"] == "positive" for tag in badges)
                 minus = sum(tag["tone"] == "negative" for tag in badges)
                 self.assertLessEqual(plus+minus, 5)
@@ -74,7 +74,7 @@ class DeviationTests(unittest.TestCase):
         from services.champion_traits import composition_summary, LABELS
         tags = [dict(key=key, label=label, descriptive=False, direction="high" if i < 6 else "low",
                      score=5 if i < 6 else 1, delta=2 if i < 6 else -2, deviation=2, known=5, mean=3)
-                for i, (key, label) in enumerate(list(LABELS.items())[:12])]
+                for i, (key, label) in enumerate([(f"trait{i}",f"Trait {i}") for i in range(12)])]
         with patch("services.champion_traits.composition_outliers", return_value={"tags": tags, "picks": 5}):
             summary = composition_summary(None, [])
         self.assertEqual(len(summary["tags"]), 8)
@@ -224,6 +224,7 @@ class InlineSummaryTests(unittest.TestCase):
             self.window._on_predict()
             self.wait()
         self.assertIn("Erős Frontline", self.window.lbl_trait_blue.text())
-        self.assertIn("referenciaátlag", self.window.lbl_trait_blue.toolTip())
+        self.assertLessEqual(len(self.window.lbl_trait_blue.toolTip().split()), 5)
+        self.assertNotIn("/5", self.window.lbl_trait_blue.toolTip())
         self.assertEqual(self.window.bar_wr.value(), 55)
         self.assertEqual(self.controller.predict_match.call_count, 2)  # Prediction + existing focus baseline.

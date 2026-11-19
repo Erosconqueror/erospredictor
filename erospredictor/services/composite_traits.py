@@ -16,6 +16,7 @@ def combinations(summary, size=1):
         return summary.get(key, {}).get('known', 0) >= minimum and v is not None and v <= threshold
     strong_engage = high('engage', 3) and high('hard_cc', 4)
     rules = [
+        ('good_peel', 'Good Peel', high('cc', 3.5) and high('cc_use', 3.5) and high('team_sustain', 3.5), 'positive', ['cc', 'cc_use', 'team_sustain'], 'CC + healing/shields'),
         ('wombo_combo', 'Wombo Combo', strong_engage and high('aoe_damage', 4), 'positive', ['engage', 'hard_cc', 'aoe_damage'], 'Engage + CC + AoE'),
         ('pick_potential', 'Good pick potential', high('map_presence', 3.5) and (high('burst', 4) or high('single_target_damage', 4)), 'positive', ['map_presence', 'burst' if high('burst', 4) else 'single_target_damage'], 'Map presence + focused damage'),
         ('front_to_back', 'Front-to-back', high('frontline', 3.5) and high('peel', 3.5) and high('sustained', 4), 'positive', ['frontline', 'peel', 'sustained'], 'Frontline + peel + sustained damage'),

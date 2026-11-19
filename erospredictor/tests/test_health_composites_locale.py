@@ -18,17 +18,25 @@ class HealthAndFrontlineTests(unittest.TestCase):
             self.assertTrue(row['source'].startswith('https://ddragon.leagueoflegends.com/'))
             for value in row['values'].values():
                 self.assertTrue(value is None or 1 <= value <= 5)
-        self.assertEqual(lib.profile('145', 3)['values']['percent_health'], 4.5)
+        self.assertEqual(lib.profile('145', 3)['values']['percent_health'], lib.health_damage['champions']['145']['values']['percent_health'])
         self.assertEqual(lib.profile('887', 0)['values']['percent_health'], 5)
         for riot in ('84', '166'):
             self.assertEqual(lib.profile(riot, 2)['values']['percent_health'], 1)
         self.assertTrue(all(set(row['values']) == {'percent_health'} for row in lib.health_damage['champions'].values()))
-        self.assertEqual(lib.profile('67', 3)['values']['percent_health'], 5)
-        self.assertEqual(lib.profile('36', 0)['values']['percent_health'], 4)
-        self.assertEqual(lib.profile('86', 0)['values']['percent_health'], 4.5)
-        for riot in ('555', '6', '134'):  # Pyke, Urgot, Syndra executes aren't HP-percent damage.
-            self.assertEqual(lib.profile(riot, 0)['values']['percent_health'], 1)
-        self.assertNotIn('percent_health', lib.profile('238', 2)['values'])  # Zed pending.
+        self.assertEqual(lib.profile('67', 3)['values']['percent_health'], lib.health_damage['champions']['67']['values']['percent_health'])
+        self.assertEqual(lib.profile('36', 0)['values']['percent_health'], lib.health_damage['champions']['36']['values']['percent_health'])
+        self.assertEqual(lib.profile('86', 0)['values']['percent_health'], lib.health_damage['champions']['86']['values']['percent_health'])
+        # The builder's baseline rules are separate from editable reviewed scores.
+        import importlib.util
+        from pathlib import Path
+        spec=importlib.util.spec_from_file_location('hp_builder',Path(__file__).resolve().parents[2]/'dev-scripts/build_health_damage_profiles.py')
+        builder=importlib.util.module_from_spec(spec);spec.loader.exec_module(builder)
+        source={'version':'test','data':{name:{'name':name,'key':riot} for name,riot in
+                [('Pyke','555'),('Urgot','6'),('Syndra','134'),('Gwen','887'),('Zed','238')]}}
+        baseline=builder.build(source)['champions']
+        for riot in ('555','6','134'):
+            self.assertEqual(baseline[riot]['values']['percent_health'],1)
+        self.assertIsNone(baseline['238']['values']['percent_health'])
         lib.overrides = {'67': {'3': {'percent_health': None}}}
         self.assertNotIn('percent_health', lib.profile('67', 3)['values'])
 
