@@ -771,6 +771,8 @@ sebzés nem kap pozitív balanced címkét. Csapatszinten ugyanazon teljesen ism
 hősök DPM-jeit összeadva számolunk, így egy fizikai carry és egy mage együtt
 is kiegyensúlyozott lehet. Mindkét címke csak pozitívként jelenik meg; a
 sebzéstípus-hiányok prioritása továbbra is magasabb. Nem változtatnak winrate-et.
+Csapatszinten a fizikai vagy mágikus sebzéshiány kizárja a kiegyensúlyozott
+sebzés címkét, már a címkekeret alkalmazása előtt, mindkét összegző felületen.
 Nincs további Riot-kérés vagy timeline-letöltés. Hiányzó mező nem nulla minta.
 
 Az additív `champion_trait_aggregates` táblában verzió, patch, régió, rang,

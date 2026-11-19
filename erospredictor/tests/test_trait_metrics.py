@@ -4,6 +4,26 @@ from services.champion_traits import TraitLibrary, extract_observations, team_su
 
 
 class TraitMetricTests(unittest.TestCase):
+    def test_team_balance_is_excluded_when_either_damage_type_is_lacking(self):
+        from services.champion_traits import recommendation_team_digest
+        for weak_kind in ("physical", "magic"):
+            strong_kind = "magic" if weak_kind == "physical" else "physical"
+            rows = []
+            for riot, weak, strong, overall in ((1, 160, 300, 600), (2, 240, 100, 400)):
+                rows.append(dict(patch="16.7", tier="GOLD", champion=riot, role=0, metrics={
+                    weak_kind+"_damage_per_min": [weak*100, 100],
+                    strong_kind+"_damage_per_min": [strong*100, 100],
+                    "damage_per_min": [overall*100, 100]}))
+            library = TraitLibrary({}, {"patches": ["16.7"], "rows": rows}, {}, {})
+            # This is the real overlap: 80% type output passes the balance
+            # tolerance while triggering the deliberately mild deficit warning.
+            self.assertIn("balanced_damage", library.profile("1", 0, "GOLD")["values"])
+            prediction = composition_summary(library, [("1", 0)], "GOLD")["tags"]
+            digest = recommendation_team_digest(library, [("1", 0)], "GOLD")
+            for tags in (prediction, digest["character_tags"]+digest["need_tags"]):
+                self.assertTrue(any(t["key"] == weak_kind+"_damage" for t in tags))
+                self.assertFalse(any(t["key"] == "balanced_damage" for t in tags))
+
     def test_balanced_damage_requires_volume_and_complements_across_teammates(self):
         from services.trait_metrics import balanced_damage_score
         def details(p, m, total):

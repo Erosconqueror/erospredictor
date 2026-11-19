@@ -415,6 +415,10 @@ def composition_outliers(library, picks, tier="MIXED", distributions=None, limit
 
 def _balanced_tags(candidates, team=False):
     """Hero cap 3/2 or 2/3; team cap 5/3, 3/5 or 4/4. No forced filling."""
+    if team and any(item.get("key") in DAMAGE_KEYS and item.get("tone") == "negative" for item in candidates):
+        # The mild type-deficit threshold can overlap the balance tolerance.
+        # A concrete shortfall takes precedence, before applying display caps.
+        candidates = [item for item in candidates if item.get("key") != "balanced_damage"]
     candidates = sorted(candidates, key=lambda item: (tag_priority(item), item.get("priority", 0)), reverse=True)
     groups = {tone: [item for item in candidates if (item["tone"] == "negative") == (tone == "negative")]
               for tone in ("positive", "negative")}
