@@ -1278,5 +1278,8 @@
   "Low self-healing + ally support": "Kevés saját gyógyítás és támogatás",
   "role baseline ": "szerepköri átlag ",
   "estimated self-healing": "becsült saját gyógyítás",
-  "measured sustain": "mért fenntartás"
+  "measured sustain": "mért fenntartás",
+  "Loading models…": "Modellek betöltése…",
+  "Pick impact": "Pick hatása",
+  "Win chance / pick impact": "Győzelmi esély / pick hatása"
 }

@@ -1,9 +1,3 @@
 @echo off
-color F
-echo Erospredictor inditasa...
-call env\Scripts\activate.bat
-cd erospredictor
-python erospredictor.py
-color C
-echo Erospredictor leallitva!
-pause
+start "" wscript.exe "%~dp0launch_app.vbs" --no-update
+exit /b

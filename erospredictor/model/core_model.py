@@ -18,6 +18,7 @@ class CoreModel:
 
     def __init__(self, stat_model):
         self.stat_model = stat_model
+        self._division_cache = {}
         self.models = {}
         self.active_div = None
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu") if torch else "cpu"
@@ -53,6 +54,15 @@ class CoreModel:
         """Load once per division; record unavailable components for diagnostics."""
         if self.active_div == div:
             return
+        cache = getattr(self, "_division_cache", None)
+        if cache is None:
+            self._division_cache = cache = {}
+        if self.active_div is not None:
+            cache[self.active_div] = (self.models, self.ensemble_weights, self.load_errors)
+        if div in cache:
+            self.models, self.ensemble_weights, self.load_errors = cache[div]
+            self.active_div = div
+            return
         self.models = {}
         self.active_div = div
         self.load_errors = {}
@@ -84,6 +94,16 @@ class CoreModel:
                 self.models[name] = model
             except Exception as exc:
                 self.load_errors[name] = str(exc)
+
+    def preload_models(self, divisions, cancelled=lambda: False):
+        """Warm every requested division without running predictions."""
+        preferred = next(iter(divisions), None)
+        for division in divisions:
+            if cancelled():
+                return
+            self.load_models(division)
+        if preferred is not None and not cancelled():
+            self.load_models(preferred)
 
     @staticmethod
     def _validate_draft_shape(blue, red):

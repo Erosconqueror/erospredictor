@@ -155,7 +155,11 @@ class WindowHistoryTests(unittest.TestCase):
             db.return_value.get_champion_names.return_value = {0: "Aatrox"}
             module.run_predictor()
             view.return_value.show.assert_called_once()
-            timer.singleShot.assert_called_once_with(0, view.return_value._on_startup_history)
+            view.return_value._close_requested = False
+            timer.singleShot.call_args.args[1]()  # Startup begins after showing the window.
+            ready = view.return_value._start_task.call_args.args[1]
+            ready(MagicMock())
+            self.assertEqual(timer.singleShot.call_args.args, (0, view.return_value._on_startup_history))
 
 
 @unittest.skipUnless(importlib.util.find_spec("PyQt6"), "PyQt6 required")
@@ -205,6 +209,11 @@ class DisabledWindowHistoryTests(unittest.TestCase):
             db.return_value.get_champion_names.return_value = {0: "Aatrox"}
             module.run_predictor()
             view.return_value.show.assert_called_once()
+            view.return_value._close_requested = False
+            timer.singleShot.call_args.args[1]()
+            ready = view.return_value._start_task.call_args.args[1]
+            timer.singleShot.reset_mock()
+            ready(MagicMock())
             timer.singleShot.assert_not_called()
 
 

@@ -35,6 +35,7 @@ class MainWindow(QMainWindow):
         self.roles = ["Top", "Jungle", "Mid", "ADC", "Support"]
         self._task = None
         self._busy = False
+        self._close_requested = False
         self._task_callback_active = False
         self._task_finish_pending = False
         self._manual_import_active = False
@@ -163,6 +164,7 @@ class MainWindow(QMainWindow):
         """Applies the main CSS stylesheet to the application."""
         self.setStyleSheet("""
             * { font-family: 'Segoe UI', sans-serif; }
+            QToolTip { background-color: #101014; color: #F2F2F5; border: 1px solid #484852; padding: 5px; font-size: 12px; }
             QWidget#centralwidget { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #14141A, stop:1 #262633); }
             QLabel { color: #E0E0E0; }
             QPushButton { background-color: #343440; color: #E0E0E0; border: 1px solid #555; border-radius: 6px; padding: 7px; }
@@ -406,7 +408,7 @@ class MainWindow(QMainWindow):
         wr_layout.addWidget(self.lbl_blue_wr)
         self.lbl_focus_gain = QLabel()
         self.lbl_focus_gain.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.lbl_focus_gain.setToolTip("Change versus empty slot")
+        self.lbl_focus_gain.setToolTip("Pick impact")
         wr_layout.addWidget(self.lbl_focus_gain)
         wr_layout.addWidget(self.lbl_red_wr)
         dash_layout.addWidget(self.wr_container)
@@ -1163,7 +1165,7 @@ class MainWindow(QMainWindow):
         self.lbl_counterpick.setText(f"{len(self._last_recommendations)} ajánlás" +
             (" · Counterpick: <b>Lane</b> · Más role" if has_counterpick else ""))
         self.lbl_counterpick.setVisible(bool(self._last_recommendations))
-        self.lbl_recommend.setToolTip("Win chance; change versus empty slot")
+        self.lbl_recommend.setToolTip("Win chance / pick impact")
         self.scroll_recommend.show()
 
     def _current_effects_context(self):
@@ -1601,6 +1603,8 @@ class MainWindow(QMainWindow):
         self._task = task
 
         def receive(result):
+            if self._close_requested:
+                return
             self._task_callback_active = True
             try:
                 on_success(result)
@@ -1644,6 +1648,8 @@ class MainWindow(QMainWindow):
             self._receive_followed_draft(pending, force=True)
         if task is not None:
             task.deleteLater()
+        if self._close_requested:
+            return
         if manual_import:
             self._draft_follower.set_enabled(self.chk_follow.isChecked())
         if self._auto_calculation_pending:
@@ -2041,14 +2047,25 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event):
         self._flush_ui_preferences()
         self._preferences_suspended = True
+        self._close_requested = True
+        self._auto_calculation_pending = False
+        self._auto_calculation_timer.stop()
         self.chk_follow.setChecked(False)
+        self._draft_follower.set_enabled(False)
         if self._busy or self._draft_follower.running:
-            self._preferences_suspended = False
             event.ignore()
-            self.lbl_dash_title.setText("A folyamat befejezése után bezárható az ablak.")
+            self.hide()
+            QTimer.singleShot(50, self._finish_close)
         else:
             super().closeEvent(event)
-            
+
+    def _finish_close(self):
+        if self._busy or self._draft_follower.running:
+            QTimer.singleShot(50, self._finish_close)
+        else:
+            if self.close():
+                QApplication.instance().quit()
+
     def _show_help(self):
         """Displays the help dialog."""
         HelpDialog(self).exec()
