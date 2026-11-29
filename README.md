@@ -13,6 +13,10 @@ publikus modellletöltőt is elindítja; az nem az alábbi tanítási folyamat.
 Sikeres helyi tanítás után a létrejövő manifest miatt a publikus letöltő kihagyja
 a modellcserét, így a következő indítás megőrzi a helyi eredményt.
 
+Külön pro drafttervező: **`start_caedrel_ai.bat`**. A Caedrel AI saját alkalmazás,
+felülettel, előzményimporttal és fearless sorozatmentéssel; alapja az ALL RANKS
+modell. Használat és importformátum: [Caedrel AI](caedrel_ai/README.md).
+
 ## Egy indítás: adatgyűjtés, tanítás és kalibrálás
 
 A projekt virtuális környezete, PostgreSQL adatbázis és érvényes Riot API-kulcs szükséges.
