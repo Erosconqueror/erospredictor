@@ -518,6 +518,19 @@ def composition_outliers(library, picks, tier="MIXED", distributions=None, limit
 
 def display_candidates(candidates, profiles, team=False):
     """Eligibility only: preserve the existing selection priority and budgets."""
+    # Average combat range describes sustained fighting, but an artillery
+    # champion can already provide the team's ranged harassment. Require both
+    # traits on the same known champion; melee poke or unrelated range isn't
+    # enough to establish that option. Keep individual champion tags intact.
+    long_poke = team and any(
+        profile["values"].get("poke", 0) >= 4
+        and max(profile["values"].get("range", 0), profile["values"].get("reach", 0)) >= 4
+        for profile in profiles)
+    if long_poke:
+        candidates = [item for item in candidates if not (
+            item.get("key") == "can_be_kited"
+            or item.get("key") == "range" and (
+                item.get("direction") == "low" or item.get("score", 3) < 3))]
     candidates=[item for item in candidates if not (
         item.get("key")=="true_damage" and item.get("tone")=="negative"
         or item.get("key") in ("team_sustain","self_sustain") and (team or item.get("tone")=="negative" or item.get("score",5)<3.5)
