@@ -71,11 +71,12 @@ class Riot:
             print(f"Player fetch error: {e}")
             return []
 
-    def get_match_ids(self, puuid: str, q_id: int = 420, limit: int = 20, start: int = 0) -> list:
+    def get_match_ids(self, puuid: str, q_id: int = 420, limit: int = 20, start: int = 0, end_time=None) -> list:
         """Fetches match IDs for a specific player."""
         try:
             return self._call(lambda: self.api.match.matchlist_by_puuid(self.cont, puuid, queue=q_id, count=limit,
-                              **({"start": start} if start else {})), self.cont)
+                              **({"start": start} if start else {}),
+                              **({"end_time": end_time} if end_time is not None else {})), self.cont)
         except requests.exceptions.ConnectionError:
             if self.strict_errors:
                 raise

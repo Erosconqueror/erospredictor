@@ -387,6 +387,25 @@ class FakeModels:
 
 
 class ApplicationTests(unittest.TestCase):
+    def test_solo_cache_is_reloaded_on_next_analysis(self):
+        before = self.window.context()
+        row = record("KR_123", champion=266)
+        self.window.rosters = {"blue": {0: (row.player, row.player_name)}}
+        History([row]).save(Path(self.directory.name) / "solo_history.json.gz")
+        after = self.window.context()
+        self.assertIsNot(before, after)
+        self.assertEqual(after.personal_samples["blue", 0]["solo"], 1)
+
+    def test_collector_launch_uses_saved_role_target_and_separate_process(self):
+        self.window.preferences["last_x"] = 75
+        with patch("caedrel_ai.application.subprocess.Popen") as process:
+            self.window.collect_solo()
+            args = process.call_args.args[0]
+            self.assertIn("caedrel_ai.solo_queue", args)
+            self.assertEqual(args[args.index("--target") + 1], "75")
+            self.assertEqual(args[args.index("--scan-limit") + 1], "375")
+            self.window.solo_process = None
+
     def test_long_preparation_modes_reach_planner_and_survive_ui_rebuild(self):
         self.window.models = FakeModels(self.window.catalog)
         for seconds, roots, width in ((60, 16, 5), (180, 20, 5), (600, 24, 6)):

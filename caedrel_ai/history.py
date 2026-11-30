@@ -199,7 +199,7 @@ class Context:
     pro-calibrated win probabilities. Every count respects the history cutoff.
     """
     def __init__(self, catalog, role_data, history, teams, rosters, event="", last_x=30,
-                 cutoff=None, tier="MIXED", games_left=0, strengths=None):
+                 cutoff=None, tier="MIXED", games_left=0, strengths=None, solo_history=None):
         self.catalog, self.role_data, self.tier = catalog, role_data, tier
         self.teams, self.rosters, self.event = teams, rosters, event
         self.games_left = games_left
@@ -207,6 +207,10 @@ class Context:
         cutoff = cutoff or datetime.now(timezone.utc)
         rows = history.before(cutoff)
         by_player_role, by_team = defaultdict(list), defaultdict(list)
+        solo_by_player_role = defaultdict(list)
+        if solo_history is not None:
+            for row in solo_history.before(cutoff):
+                solo_by_player_role[row.player, row.role].append(row)
         event_roles = defaultdict(Counter)
         for row in rows:
             by_player_role[row.player, row.role].append(row)
@@ -214,6 +218,7 @@ class Context:
             if row.event == event:
                 event_roles[row.role][row.champion] += 1
         self.players, self.meta, self.sources = {}, {}, {}
+        self.personal_samples = {}
         self._base = {}
         self._preferences, self._eligibility, self._assignments, self._reserves = {}, {}, {}, {}
         for champion in catalog.names:
@@ -234,6 +239,9 @@ class Context:
             for role in range(5):
                 player = rosters.get(side, {}).get(role, ("", ""))[0]
                 personal = by_player_role[player, role][-max(1, int(last_x)):]
+                solo = solo_by_player_role[player, role][-max(1, int(last_x)):]
+                self.personal_samples[side, role] = {"pro": len(personal), "solo": len(solo)}
+                personal = personal + solo
                 counts = Counter(r.champion for r in personal)
                 wins = Counter(r.champion for r in personal if r.win)
                 self.players[side, role] = (counts, wins, len(personal))

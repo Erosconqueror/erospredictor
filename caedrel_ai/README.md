@@ -126,6 +126,44 @@ Counts and shrunk personal results guide pool preference; a tiny perfect record
 does not become a certain win. Coverage and fallback source appear under teams.
 The cutoff filters imported history, **not the dates used to train shared models**.
 
+## Pro solo queue history
+
+**Collect solo queue** launches a separate console using the **default** Riot
+key from the project's ignored credentials. The app stays usable while it runs.
+Alternatively run `dev-scripts/collect_pro_solo_queue.bat`. With no player limit,
+every player/account in the installed public roster registry is considered.
+Only explicitly listed supported-region Riot IDs are resolved; no tags or
+private alternate accounts are guessed. Multiple professionals claiming the same
+PUUID are excluded as ambiguous. A resolved account is still a public source
+claim, not proof of ownership. Missing accounts and progress are recorded in
+`solo_checkpoint.json`.
+
+The default target is 30 recorded-role games per account, scanning at most 300
+ranked solo games per account. UI launches use the saved Role games value as the
+target. For larger pools use, for example:
+
+```powershell
+.\dev-scripts\collect_pro_solo_queue.bat --target 100 --scan-limit 1000
+```
+
+Each participant's recorded `teamPosition` determines role; champion popularity
+never substitutes for a missing role. Remakes and other queues are excluded.
+The collector respects the shared Riot application/method rate gates and server
+Retry-After responses. Regions can run concurrently; no key rotation is used.
+Ctrl+C saves progress. Restart with the same options to resume. Transient network
+failures retry; an invalid default key stops with the checkpoint preserved.
+SQLite caches minimal match fields, avoiding repeated detail requests. One
+collector per storage directory is enforced by an OS lock. Public listings can
+be incomplete/stale, and reaching the scan limit may yield fewer role games.
+
+`solo_history.json.gz` is separate from tournament history. The personal pool
+uses up to the last X pro games **and** the last X solo queue games per player
+and role, across the collected accounts, respecting the history cutoff. Coverage
+shows Pro/Solo sample counts. Solo queue never changes tournament meta or the
+raw ensemble winrate; it influences the existing personal-pool plan preference.
+New snapshots are picked up on the next analysis without restarting the app.
+The independent console can keep collecting after the main window closes.
+
 ## Search and interpretation
 
 The planner expands plausible player-pool/meta choices, performs adversarial

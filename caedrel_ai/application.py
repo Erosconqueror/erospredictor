@@ -4,6 +4,8 @@ from datetime import datetime, timezone
 import json
 import logging
 import os
+import subprocess
+import sys
 from pathlib import Path
 from threading import Event
 
@@ -103,6 +105,8 @@ class MainWindow(QMainWindow):
         self.catalog = load_catalog()
         self.roles = load_roles()
         self.history, self.models, self.worker = History(), None, None
+        self.solo_history, self._solo_stamp = History(), None
+        self.solo_process = None
         self.series, self.rosters, self.result = Series(), {}, None
         self.roster_bundle = {}
         try:
@@ -300,6 +304,7 @@ class MainWindow(QMainWindow):
         footer.addWidget(self.plan_button)
         footer.addWidget(self.budget_box)
         footer.addWidget(self.auto_box)
+        footer.addWidget(self.button("Collect solo queue", self.collect_solo))
         footer.addWidget(self.cancel_button)
         footer.addStretch()
         footer.addWidget(self.status_label)
@@ -385,7 +390,15 @@ class MainWindow(QMainWindow):
         return sorted(set(self.history.teams()) | {p["team"] for p in self.current_players()}, key=str.casefold)
 
     def context(self):
-        key = (id(self.history), len(self.history.records), self.series.current.teams,
+        solo_path = self.storage / "solo_history.json.gz"
+        try:
+            stamp = solo_path.stat().st_mtime_ns if solo_path.exists() else None
+            if stamp != self._solo_stamp:
+                self.solo_history = History.load(solo_path, self.catalog)
+                self._solo_stamp = stamp
+        except (OSError, ValueError):
+            LOG.exception("Could not refresh solo queue evidence")
+        key = (id(self.history), len(self.history.records), id(self.solo_history), self.series.current.teams,
                tuple((side, tuple(sorted(bucket.items()))) for side, bucket in sorted(self.rosters.items())),
                self.preferences.get("event", ""), self.preferences.get("last_x", 30), self.preferences.get("cutoff"),
                self.preferences.get("tier", "MIXED"), self.series.games_left, self.series.fearless,
@@ -396,7 +409,7 @@ class MainWindow(QMainWindow):
                        self.preferences.get("event", ""), self.preferences.get("last_x", 30),
                        self.cutoff(), self.preferences.get("tier", "MIXED"),
                        self.series.games_left if self.series.fearless else 0,
-                       self.models.strengths() if self.models else {})
+                       self.models.strengths() if self.models else {}, solo_history=self.solo_history)
         self._context_key, self._context_value = key, value
         return value
 
@@ -438,6 +451,9 @@ class MainWindow(QMainWindow):
             source = context.sources[side]
             samples = sum(context.players[side, role][2] for role in range(5))
             text = f"{samples} {self.tr('Role games').lower()}"
+            solo_samples = sum(context.personal_samples[side, r]["solo"] for r in range(5))
+            if solo_samples:
+                text += f" · Pro {samples - solo_samples} / Solo {solo_samples}"
             if source["fallback"]:
                 text += f"\n{self.tr('Fallback')}: {source['fallback']} ({source['fallback_games']})"
             self.source_labels[side].setText(text)
@@ -618,6 +634,37 @@ class MainWindow(QMainWindow):
     def cancel(self):
         if self.worker:
             self.worker.cancelled.set()
+
+    def collect_solo(self):
+        if self.solo_process is not None and self.solo_process.poll() is None:
+            self.status_label.setText(self.tr("Solo queue collection is running"))
+            return
+        from .solo_queue import collector_lock
+        try:
+            with collector_lock(self.storage):
+                pass
+        except (OSError, RuntimeError):
+            self.status_label.setText(self.tr("Solo queue collection is running"))
+            return
+        executable = Path(sys.executable)
+        if executable.name.casefold() == "pythonw.exe":
+            executable = executable.with_name("python.exe")
+        target = self.preferences.get("last_x", 30)
+        self.solo_process = subprocess.Popen([str(executable), "-m", "caedrel_ai.solo_queue",
+            "--storage", str(self.storage.resolve()), "--target", str(target), "--scan-limit", str(max(300, target * 5))],
+            cwd=str(SHARED.parent), creationflags=subprocess.CREATE_NEW_CONSOLE if os.name == "nt" else 0)
+        self.status_label.setText(self.tr("Solo queue collection is running"))
+        QTimer.singleShot(2000, self.poll_solo_process)
+
+    def poll_solo_process(self):
+        if self.solo_process is None or self._closing:
+            return
+        if self.solo_process.poll() is None:
+            QTimer.singleShot(2000, self.poll_solo_process)
+        elif not self.busy:
+            self.refresh(True)
+            self.status_label.setText(self.tr("Solo queue collection finished" if self.solo_process.returncode == 0
+                                             else "Solo queue collection stopped; checkpoint kept"))
 
     def plan(self):
         if (self.busy or self.models is None or self.models.tier != self.preferences.get("tier", "MIXED")
