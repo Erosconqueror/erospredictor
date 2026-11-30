@@ -59,6 +59,7 @@ HU = {
     "Two distinct teams are required": "Két különböző csapat szükséges",
     "Shared artifacts": "Közös modellfájlok", "History source": "Előzmények forrása",
     "Player": "Játékos", "Automatic": "Automatikus", "No selection": "Nincs kijelölés",
+    "Current roster": "Jelenlegi keret",
     "Data coverage": "Adatlefedettség", "Model-based continuation": "Modellalapú folytatás",
     "Import Oracle's Elixir CSV or normalized JSON.": "Oracle's Elixir CSV vagy egységes JSON importálható.",
     "Series": "Sorozat", "Draft": "Draft", "A player cannot occupy two roles": "Egy játékos csak egy pozíciót kaphat",

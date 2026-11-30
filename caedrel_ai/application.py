@@ -18,7 +18,7 @@ from PyQt6.QtWidgets import (
 )
 
 from .domain import Game, Series, ROLES, SIDES, atomic_json, load_series, save_series
-from .history import History, Context, normalized
+from .history import History, Context, normalized, timestamp
 from .i18n import translate
 from .search import Planner
 from .shared import SHARED, TIERS, SharedModels, load_catalog, load_roles
@@ -97,6 +97,16 @@ class MainWindow(QMainWindow):
         self.roles = load_roles()
         self.history, self.models, self.worker = History(), None, None
         self.series, self.rosters, self.result = Series(), {}, None
+        self.roster_bundle = {}
+        try:
+            path = self.storage / "current_rosters.json"
+            if path.exists():
+                bundle = json.loads(path.read_text(encoding="utf-8"))
+                if bundle.get("version") == 1 and isinstance(bundle.get("players"), list):
+                    timestamp(bundle["fetched_at"])
+                    self.roster_bundle = bundle
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            LOG.exception("Could not read current roster bundle")
         self._context_key, self._context_value = None, None
         self._closing, self._rebuilding = False, False
         self._qt_translator = None
@@ -107,6 +117,10 @@ class MainWindow(QMainWindow):
                 self.series = load_series(path, self.catalog)
             self.rosters = {side: {int(role): tuple(player) for role, player in bucket.items()}
                             for side, bucket in self.preferences.get("rosters", {}).items() if side in SIDES}
+            aliases = self.roster_bundle.get("player_aliases", {})
+            if isinstance(aliases, dict):
+                self.rosters = {side: {role: (aliases.get(player[0], player[0]), player[1]) for role, player in bucket.items()}
+                                for side, bucket in self.rosters.items()}
         except (OSError, ValueError, TypeError, KeyError):
             LOG.exception("Could not restore series/rosters")
             self.last_error = "Invalid series file"
@@ -340,6 +354,29 @@ class MainWindow(QMainWindow):
     def cutoff(self):
         return self.preferences.get("cutoff") or datetime.now(timezone.utc).isoformat()
 
+    def current_players(self):
+        if not self.roster_bundle or timestamp(self.roster_bundle["fetched_at"]) > timestamp(self.cutoff()):
+            return []
+        return [p for p in self.roster_bundle["players"] if isinstance(p, dict)
+                and type(p.get("role")) is int and p["role"] in range(5)
+                and all(isinstance(p.get(k), str) and p[k].strip() for k in ("player_id", "player_name", "team"))]
+
+    def preferred_roster(self, team):
+        players = [p for p in self.current_players() if p["team"] == team]
+        if not players:
+            return self.history.roster(team, self.cutoff())
+        roster = {}
+        for role in range(5):
+            candidates = [p for p in players if p["role"] == role and not p.get("substitute", False)
+                          and not p.get("trainee", False) and p.get("role_seen_in_primary_history", False)]
+            # A transitional roster with two starters requires a manual choice.
+            if len(candidates) == 1:
+                roster[role] = (candidates[0]["player_id"], candidates[0]["player_name"])
+        return roster
+
+    def available_teams(self):
+        return sorted(set(self.history.teams()) | {p["team"] for p in self.current_players()}, key=str.casefold)
+
     def context(self):
         key = (id(self.history), len(self.history.records), self.series.current.teams,
                tuple((side, tuple(sorted(bucket.items()))) for side, bucket in sorted(self.rosters.items())),
@@ -493,7 +530,7 @@ class MainWindow(QMainWindow):
         for side, combo in self.team_boxes.items():
             text = self.series.current.teams[SIDES.index(side)]
             combo.clear()
-            combo.addItems(self.history.teams())
+            combo.addItems(self.available_teams())
             combo.setCurrentText(text)
         self.event_box.blockSignals(True)
         self.event_box.clear()
@@ -514,8 +551,10 @@ class MainWindow(QMainWindow):
         elif not all(teams) or normalized(teams[0]) == normalized(teams[1]):
             self.show_error("Two distinct teams are required")
         else:
+            previous_teams = self.series.current.teams
             self.series = replace(self.series, current=replace(self.series.current, teams=teams))
-            self.rosters = {side: self.history.roster(team, self.cutoff()) for side, team in zip(SIDES, teams)}
+            self.rosters = {side: self.preferred_roster(team) if previous_teams[index] != team else self.rosters.get(side, {})
+                            for index, (side, team) in enumerate(zip(SIDES, teams))}
             self.persist()
         self.refresh(True)
 
@@ -659,6 +698,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(dialog)
         form = QFormLayout()
         players = {r.player: r.player_name for r in self.history.before(self.cutoff())}
+        players.update({p["player_id"]: p["player_name"] for p in self.current_players()})
         boxes = []
         for role, name in enumerate(ROLES):
             box = QComboBox()
@@ -673,9 +713,11 @@ class MainWindow(QMainWindow):
             boxes.append(box)
             form.addRow(self.tr(name), box)
         layout.addLayout(form)
-        latest = self.button("Latest roster", lambda: fill_latest())
+        team = self.series.current.teams[SIDES.index(side)]
+        has_current = any(p["team"] == team for p in self.current_players())
+        latest = self.button("Current roster" if has_current else "Latest roster", lambda: fill_latest())
         def fill_latest():
-            roster = self.history.roster(self.series.current.teams[SIDES.index(side)], self.cutoff())
+            roster = self.preferred_roster(team)
             for role, box in enumerate(boxes):
                 player, _ = roster.get(role, ("", ""))
                 box.setCurrentIndex(max(0, box.findData(player)))
@@ -720,7 +762,7 @@ class MainWindow(QMainWindow):
             self.history, report = value
             for side, team in zip(SIDES, self.series.current.teams):
                 if not self.rosters.get(side):
-                    self.rosters[side] = self.history.roster(team, self.cutoff())
+                    self.rosters[side] = self.preferred_roster(team)
             self.reload_choices()
             self.persist()
             self.result = None
@@ -754,7 +796,7 @@ class MainWindow(QMainWindow):
                 if self.series.current.actions or self.series.completed:
                     save_series(self.storage / "previous-series.json", self.series)
                 self.series = series
-                self.rosters = {s: self.history.roster(t, self.cutoff()) for s, t in zip(SIDES, series.current.teams)}
+                self.rosters = {s: self.preferred_roster(t) for s, t in zip(SIDES, series.current.teams)}
                 self.persist()
                 self.refresh(True)
             except (OSError, ValueError, KeyError, TypeError) as exc:

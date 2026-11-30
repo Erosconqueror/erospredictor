@@ -36,6 +36,46 @@ See [Riot's explanation](https://lolesports.com/en-US/news/lol-esports-in-2025).
 
 ## Competitive history import
 
+For a ready-to-import public dataset, run **`dev-scripts/download_pro_data.bat`**.
+It downloads the latest two calendar years of Leaguepedia scoreboards for the
+major domestic leagues (including the 2025 LTA) and MSI, Worlds and First Stand.
+It merges the result into Caedrel AI's local history cache (with a backup), and
+installs the current roster reference. Restart Caedrel AI afterwards. Existing
+settings, drafts and manual player selections are preserved. The standalone CSV
+is also available at `caedrel_ai/local-data/tier1_YYYY_YYYY_history.csv`.
+To choose years explicitly:
+
+```powershell
+.\dev-scripts\download_pro_data.bat --years 2025 2026
+```
+
+The downloader also saves `current_rosters.json` with current wiki roster entries
+and explicitly listed public Riot ID candidates. When selecting a team, the app
+uses its unambiguous current starters, falling back to the latest **played**
+roster when no current reference is available. Roster → Current roster applies
+the new reference to an existing manual selection. Ambiguous starter slots stay
+empty, and historical cutoffs exclude later roster references.
+Automatic starters must also have a matching role in the downloaded primary
+league history; trainees and unconfirmed roster entries require manual choice.
+This avoids automatically treating a content creator's old career role as a
+current competitive slot. Wiki rosters remain source claims, not contract verification.
+Account candidates are labelled unverified and never
+receive guessed tags. This downloader does not fetch solo queue matches, use
+Riot credentials, or merge solo queue games into competitive event statistics.
+Current wiki data is credited to Leaguepedia contributors under
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); attribution,
+coverage dates and rejected/incomplete games are recorded in `manifest.json`.
+Source data is excluded from Git. Requests are sequential, with rate-limit
+backoff (including MediaWiki's HTTP-200 rate-limit errors). A failed/interrupted
+download keeps the previous published CSV and resumes the same frozen query
+from `download_checkpoint.json` on the next run with the same years.
+Each query groups the five participants of a team together, retrieving up to
+2,500 participant records within the normal 500-result limit. Truncated or
+ambiguous groups fall back to original participant rows. Complete 5v5 games
+are validated before export.
+Player identity uses the wiki's explicit title normalization and redirects,
+so a spelling/capitalization change does not split one player's history.
+
 Use the CSV files offered by [Oracle's Elixir](https://oracleselixir.com/tools/downloads),
 or your own normalized CSV/JSON. Imports merge and deduplicate by
 `game_id + side + role`. Oracle's Elixir team summary rows are skipped; invalid

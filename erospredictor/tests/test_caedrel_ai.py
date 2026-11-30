@@ -1,6 +1,6 @@
 """Independent app rules, evidence, adversarial search and lifecycle regressions."""
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import sys
@@ -476,6 +476,34 @@ class ApplicationTests(unittest.TestCase):
         self.wait_job()
         self.assertFalse(self.window.isVisible())
         self.assertFalse(self.window.busy)
+
+    def test_current_roster_reference_and_historical_cutoff(self):
+        now = datetime.now(timezone.utc)
+        self.window.history = History([record("old", champion=266, player="old-player", date=(now - timedelta(days=10)).isoformat())])
+        self.window.roster_bundle = {"fetched_at": (now - timedelta(days=2)).isoformat(), "players": [
+            {"player_id": "new-player", "player_name": "New player", "team": "Team A", "role": 0, "substitute": False,
+             "role_seen_in_primary_history": True}]}
+        self.assertEqual(self.window.preferred_roster("Team A")[0], ("new-player", "New player"))
+        self.window.preferences["cutoff"] = (now - timedelta(days=5)).isoformat()
+        self.assertEqual(self.window.preferred_roster("Team A")[0][0], "old-player")
+
+    def test_ambiguous_current_starters_are_not_guessed(self):
+        self.window.roster_bundle = {"fetched_at": "2020-01-01T00:00:00Z", "players": [
+            {"player_id": "a", "player_name": "A", "team": "Team A", "role": 0, "role_seen_in_primary_history": True},
+            {"player_id": "b", "player_name": "B", "team": "Team A", "role": 0, "role_seen_in_primary_history": True}]}
+        self.assertEqual(self.window.preferred_roster("Team A"), {})
+
+    def test_unconfirmed_role_is_not_automatically_filled(self):
+        self.window.roster_bundle = {"fetched_at": "2020-01-01T00:00:00Z", "players": [
+            {"player_id": "content-creator", "player_name": "Example", "team": "Team A", "role": 0,
+             "role_seen_in_primary_history": False}]}
+        self.assertEqual(self.window.preferred_roster("Team A"), {})
+
+    def test_changing_opponent_preserves_my_manual_roster(self):
+        self.window.rosters = {"blue": {0: ("manual", "My choice")}}
+        self.window.team_boxes["red"].setCurrentText("Different opponent")
+        self.window.teams_changed()
+        self.assertEqual(self.window.rosters["blue"], {0: ("manual", "My choice")})
 
 
 if __name__ == "__main__":

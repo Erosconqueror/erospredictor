@@ -2,6 +2,7 @@
 secrets.local.json
 erospredictor/.scrape_regions/
 __pycache__/
+caedrel_ai/local-data/
 *.pyc
 env/
 erospredictor/.model_update.lock
