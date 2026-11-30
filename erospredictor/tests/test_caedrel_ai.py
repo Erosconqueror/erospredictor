@@ -7,6 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 from threading import Event
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -386,6 +387,25 @@ class FakeModels:
 
 
 class ApplicationTests(unittest.TestCase):
+    def test_long_preparation_modes_reach_planner_and_survive_ui_rebuild(self):
+        self.window.models = FakeModels(self.window.catalog)
+        for seconds, roots, width in ((60, 16, 5), (180, 20, 5), (600, 24, 6)):
+            with self.subTest(seconds=seconds):
+                index = self.window.budget_box.findData(seconds)
+                self.assertGreaterEqual(index, 0)
+                self.window.budget_box.setCurrentIndex(index)
+                with patch("caedrel_ai.application.Planner") as planner, patch.object(
+                    self.window, "start_job", side_effect=lambda function, callback, status: function(Event(), lambda _: None)
+                ):
+                    self.window.plan()
+                    options = planner.return_value.run.call_args.kwargs
+                    self.assertEqual((options["seconds"], options["roots"], options["width"], options["max_depth"]),
+                                     (seconds, roots, width, 19))
+                saved = json.loads((Path(self.directory.name) / "settings.json").read_text(encoding="utf-8"))
+                self.assertEqual(saved["budget"], seconds)
+                self.window.build_ui()
+                self.assertEqual(self.window.budget_box.currentData(), seconds)
+
     @classmethod
     def setUpClass(cls):
         import os

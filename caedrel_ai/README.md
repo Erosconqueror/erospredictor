@@ -141,7 +141,11 @@ reserve term. The raw model percentage remains available separately in Details.
 No shared model or original application's winrate is modified.
 
 Live uses a 5-second budget, eight root candidates and three choices per deeper
-node. Preparation uses 20 seconds, twelve roots and four deeper choices. These
+node. Preparation offers 20 seconds (12 roots / 4 deeper choices), 1 minute
+(16 / 5), 3 minutes (20 / 5) and 10 minutes (24 / 6). The minute-long modes
+allow up to 19 deeper decision layers, so extra time can explore more options
+and deeper responses. The selected mode is saved locally. Cancel remains
+available; these are maximum time budgets and completed searches may finish early. These
 are bounded, approximate searches, not an exhaustive solution of every champion
 combination or every future game in a BO5. The complete current draft is rolled
 out; subsequent fearless games influence reserve preservation, not an invented

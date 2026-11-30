@@ -24,6 +24,13 @@ from .search import Planner
 from .shared import SHARED, TIERS, SharedModels, load_catalog, load_roles
 
 LOG = logging.getLogger(__name__)
+SEARCH_PRESETS = {
+    5: ("Live · 5 s", 8, 3, 6),
+    20: ("Preparation · 20 s", 12, 4, 10),
+    60: ("Preparation · 1 min", 16, 5, 19),
+    180: ("Preparation · 3 min", 20, 5, 19),
+    600: ("Preparation · 10 min", 24, 6, 19),
+}
 STYLE = """
 QWidget { background:#131820; color:#e2e8f2; font-family:'Segoe UI'; font-size:13px; }
 QMainWindow, QDialog { background:#10141c; }
@@ -280,9 +287,9 @@ class MainWindow(QMainWindow):
         footer = QHBoxLayout()
         self.plan_button = self.button("Plan draft", self.plan, True)
         self.budget_box = QComboBox()
-        self.budget_box.addItem(self.tr("Live · 5 s"), 5)
-        self.budget_box.addItem(self.tr("Preparation · 20 s"), 20)
-        self.budget_box.setCurrentIndex(1 if self.preferences.get("budget", 5) == 20 else 0)
+        for seconds, (caption, _, _, _) in SEARCH_PRESETS.items():
+            self.budget_box.addItem(self.tr(caption), seconds)
+        self.budget_box.setCurrentIndex(max(0, self.budget_box.findData(self.preferences.get("budget", 5))))
         self.budget_box.currentIndexChanged.connect(self.budget_changed)
         self.auto_box = QCheckBox(self.tr("Auto replan"))
         self.auto_box.setChecked(bool(self.preferences.get("auto", False)))
@@ -618,12 +625,12 @@ class MainWindow(QMainWindow):
             return
         context, game = self.context(), self.series.current
         seconds = self.budget_box.currentData()
+        _, roots, width, max_depth = SEARCH_PRESETS[seconds]
         language = self.language
         self.result = None
         def search(cancelled, progress):
             return Planner(context, self.models.evaluate, cancelled=cancelled).run(
-                game, seconds=seconds, roots=8 if seconds == 5 else 12,
-                width=3 if seconds == 5 else 4, max_depth=6 if seconds == 5 else 10,
+                game, seconds=seconds, roots=roots, width=width, max_depth=max_depth,
                 progress=lambda depth, n: progress(f"{translate('Planning…', language)} {depth + 1} · {n}"))
         def completed(result):
             self.result = result
