@@ -124,7 +124,7 @@
     "32": {
       "name": "Amumu",
       "values": {
-        "percent_health": 4
+        "percent_health": 3
       },
       "reasons": {
         "percent_health": "W persistent aura"
@@ -297,7 +297,7 @@
     "200": {
       "name": "Bel'Veth",
       "values": {
-        "percent_health": 4
+        "percent_health": 2.5
       },
       "reasons": {
         "percent_health": "E multiplier and R explosion"
@@ -594,7 +594,7 @@
     "36": {
       "name": "Dr. Mundo",
       "values": {
-        "percent_health": 4
+        "percent_health": 3.5
       },
       "reasons": {
         "percent_health": "Q"
@@ -654,7 +654,7 @@
     "245": {
       "name": "Ekko",
       "values": {
-        "percent_health": 3
+        "percent_health": 3.5
       },
       "reasons": {
         "percent_health": "W passive below health threshold"
@@ -899,7 +899,7 @@
     "86": {
       "name": "Garen",
       "values": {
-        "percent_health": 4.5
+        "percent_health": 3.5
       },
       "reasons": {
         "percent_health": "R true damage"
@@ -926,7 +926,7 @@
     "150": {
       "name": "Gnar",
       "values": {
-        "percent_health": 4
+        "percent_health": 3.5
       },
       "reasons": {
         "percent_health": "Mini W third-hit procs"
@@ -1158,7 +1158,7 @@
     "59": {
       "name": "Jarvan IV",
       "values": {
-        "percent_health": 3
+        "percent_health": 2
       },
       "reasons": {
         "percent_health": "P periodic attack"
@@ -1225,7 +1225,7 @@
     "202": {
       "name": "Jhin",
       "values": {
-        "percent_health": 4
+        "percent_health": 2.5
       },
       "reasons": {
         "percent_health": "Fourth attack and R shots"
@@ -1252,7 +1252,7 @@
     "222": {
       "name": "Jinx",
       "values": {
-        "percent_health": 4
+        "percent_health": 3
       },
       "reasons": {
         "percent_health": "R missing-health component"
@@ -1274,7 +1274,7 @@
     "145": {
       "name": "Kai'Sa",
       "values": {
-        "percent_health": 4.5
+        "percent_health": 4
       },
       "reasons": {
         "percent_health": "P plasma detonation deals target missing-health damage"
@@ -1369,7 +1369,7 @@
     "10": {
       "name": "Kayle",
       "values": {
-        "percent_health": 3.5
+        "percent_health": 3
       },
       "reasons": {
         "percent_health": "E"
@@ -1599,7 +1599,7 @@
     "897": {
       "name": "K'Sante",
       "values": {
-        "percent_health": 1
+        "percent_health": 4.5
       },
       "reasons": {
         "percent_health": "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded."
@@ -1650,7 +1650,7 @@
     "64": {
       "name": "Lee Sin",
       "values": {
-        "percent_health": null
+        "percent_health": 1.5
       },
       "reasons": {
         "percent_health": "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded."
@@ -1735,7 +1735,7 @@
     "805": {
       "name": "Locke",
       "values": {
-        "percent_health": 1
+        "percent_health": 2.5
       },
       "reasons": {
         "percent_health": "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded."
@@ -1870,7 +1870,7 @@
     "57": {
       "name": "Maokai",
       "values": {
-        "percent_health": 3
+        "percent_health": 2.5
       },
       "reasons": {
         "percent_health": "Q"
@@ -1981,7 +1981,7 @@
     "62": {
       "name": "Wukong",
       "values": {
-        "percent_health": 3.5
+        "percent_health": 2.5
       },
       "reasons": {
         "percent_health": "R"
@@ -2115,7 +2115,7 @@
     "75": {
       "name": "Nasus",
       "values": {
-        "percent_health": 4
+        "percent_health": 2.5
       },
       "reasons": {
         "percent_health": "R aura"
@@ -2362,7 +2362,7 @@
     "78": {
       "name": "Poppy",
       "values": {
-        "percent_health": 3.5
+        "percent_health": 3.0
       },
       "reasons": {
         "percent_health": "Q two hits"
@@ -2424,7 +2424,7 @@
     "246": {
       "name": "Qiyana",
       "values": {
-        "percent_health": 3
+        "percent_health": 2
       },
       "reasons": {
         "percent_health": "R terrain explosion"
@@ -2505,7 +2505,7 @@
     "421": {
       "name": "Rek'Sai",
       "values": {
-        "percent_health": null
+        "percent_health": 1
       },
       "reasons": {
         "percent_health": "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded."
@@ -2719,7 +2719,7 @@
     "235": {
       "name": "Senna",
       "values": {
-        "percent_health": 1
+        "percent_health": 2.5
       },
       "reasons": {
         "percent_health": "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded."
@@ -2778,7 +2778,7 @@
     "875": {
       "name": "Sett",
       "values": {
-        "percent_health": 4
+        "percent_health": 3.5
       },
       "reasons": {
         "percent_health": "Q empowered attacks; pending detail: Q confirmed; R scales with carried target bonus HP, not each victim max HP. Confirm separate treatment."
@@ -2840,7 +2840,7 @@
     "98": {
       "name": "Shen",
       "values": {
-        "percent_health": 4
+        "percent_health": 3.5
       },
       "reasons": {
         "percent_health": "Q empowered attacks"
@@ -2873,7 +2873,7 @@
     "102": {
       "name": "Shyvana",
       "values": {
-        "percent_health": 4.5
+        "percent_health": 3.5
       },
       "reasons": {
         "percent_health": "Q/E target-health effects"
@@ -2928,7 +2928,7 @@
     "27": {
       "name": "Singed",
       "values": {
-        "percent_health": 3
+        "percent_health": 3.5
       },
       "reasons": {
         "percent_health": "E fling"
@@ -2961,7 +2961,7 @@
     "14": {
       "name": "Sion",
       "values": {
-        "percent_health": 3.5
+        "percent_health": 3
       },
       "reasons": {
         "percent_health": "W explosion; passive dead-state attacks"
@@ -3014,7 +3014,7 @@
     "72": {
       "name": "Skarner",
       "values": {
-        "percent_health": 4.5
+        "percent_health": 3.5
       },
       "reasons": {
         "percent_health": "P and Q"
@@ -3160,7 +3160,7 @@
     "50": {
       "name": "Swain",
       "values": {
-        "percent_health": 1
+        "percent_health": 2.5
       },
       "reasons": {
         "percent_health": "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded."
@@ -3211,7 +3211,7 @@
     "134": {
       "name": "Syndra",
       "values": {
-        "percent_health": 1
+        "percent_health": 2
       },
       "reasons": {
         "percent_health": "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded."
@@ -3358,7 +3358,7 @@
     "17": {
       "name": "Teemo",
       "values": {
-        "percent_health": 1
+        "percent_health": 1.5
       },
       "reasons": {
         "percent_health": "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded."
@@ -3394,7 +3394,7 @@
     "48": {
       "name": "Trundle",
       "values": {
-        "percent_health": 4.5
+        "percent_health": 4
       },
       "reasons": {
         "percent_health": "R drain"
@@ -3478,7 +3478,7 @@
     "77": {
       "name": "Udyr",
       "values": {
-        "percent_health": 4.5
+        "percent_health": 4
       },
       "reasons": {
         "percent_health": "Q and awakened R"
@@ -3527,7 +3527,7 @@
     "6": {
       "name": "Urgot",
       "values": {
-        "percent_health": 1
+        "percent_health": 2
       },
       "reasons": {
         "percent_health": "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded."
@@ -3654,7 +3654,7 @@
     "254": {
       "name": "Vi",
       "values": {
-        "percent_health": 4
+        "percent_health": 3.5
       },
       "reasons": {
         "percent_health": "W third-hit procs"
@@ -3716,7 +3716,7 @@
     "112": {
       "name": "Viktor",
       "values": {
-        "percent_health": 1
+        "percent_health": 1.5
       },
       "reasons": {
         "percent_health": "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded."
@@ -3788,7 +3788,7 @@
     "106": {
       "name": "Volibear",
       "values": {
-        "percent_health": 3
+        "percent_health": 2.5
       },
       "reasons": {
         "percent_health": "E"
@@ -3896,7 +3896,7 @@
     "5": {
       "name": "Xin Zhao",
       "values": {
-        "percent_health": 3
+        "percent_health": 2
       },
       "reasons": {
         "percent_health": "R surrounding non-challenged targets"
@@ -3918,7 +3918,7 @@
     "157": {
       "name": "Yasuo",
       "values": {
-        "percent_health": 1
+        "percent_health": 2.5
       },
       "reasons": {
         "percent_health": "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded."
@@ -3954,7 +3954,7 @@
     "83": {
       "name": "Yorick",
       "values": {
-        "percent_health": 4
+        "percent_health": 3.5
       },
       "reasons": {
         "percent_health": "R Maiden marks; Q/E not inferred from old versions; pending detail: Maiden mark confirmed; current E tooltip differs from historical current-health descriptions. Confirm E."
@@ -4009,7 +4009,7 @@
     "804": {
       "name": "Yunara",
       "values": {
-        "percent_health": 1
+        "percent_health": 1.5
       },
       "reasons": {
         "percent_health": "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded."
@@ -4059,7 +4059,7 @@
     "904": {
       "name": "Zaahen",
       "values": {
-        "percent_health": 3.5
+        "percent_health": 2.0
       },
       "reasons": {
         "percent_health": "E outer edge"
@@ -4103,7 +4103,7 @@
     "154": {
       "name": "Zac",
       "values": {
-        "percent_health": 4
+        "percent_health": 3.5
       },
       "reasons": {
         "percent_health": "W"
@@ -4132,7 +4132,7 @@
     "238": {
       "name": "Zed",
       "values": {
-        "percent_health": null
+        "percent_health": 1.5
       },
       "reasons": {
         "percent_health": "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded."
@@ -4162,7 +4162,7 @@
     "115": {
       "name": "Ziggs",
       "values": {
-        "percent_health": 1
+        "percent_health": 1.5
       },
       "reasons": {
         "percent_health": "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded."
@@ -4220,7 +4220,7 @@
     "143": {
       "name": "Zyra",
       "values": {
-        "percent_health": 1
+        "percent_health": 2.5
       },
       "reasons": {
         "percent_health": "No direct target-health damage identified; low-health damage multipliers and fixed execute thresholds excluded."

@@ -581,8 +581,8 @@
     "8": {
       "name": "Vladimir",
       "values": {
-        "aoe_damage": 5.0,
-        "single_target_damage": 4.0
+        "aoe_damage": 3.5,
+        "single_target_damage": 4.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -986,8 +986,8 @@
     "13": {
       "name": "Ryze",
       "values": {
-        "aoe_damage": 4.0,
-        "single_target_damage": 4.0
+        "aoe_damage": 3.5,
+        "single_target_damage": 4.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -1067,7 +1067,7 @@
     "14": {
       "name": "Sion",
       "values": {
-        "aoe_damage": 3.0,
+        "aoe_damage": 3.5,
         "single_target_damage": 2.5
       },
       "proposed_values": {},
@@ -1149,7 +1149,7 @@
       "name": "Sivir",
       "values": {
         "aoe_damage": 5.0,
-        "single_target_damage": 4.0
+        "single_target_damage": 3.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -1310,8 +1310,8 @@
     "17": {
       "name": "Teemo",
       "values": {
-        "aoe_damage": 3.5,
-        "single_target_damage": 3.5
+        "aoe_damage": 3.0,
+        "single_target_damage": 4.0
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -1472,7 +1472,7 @@
     "19": {
       "name": "Warwick",
       "values": {
-        "aoe_damage": 1.5,
+        "aoe_damage": 1.0,
         "single_target_damage": 4.5
       },
       "proposed_values": {},
@@ -1553,8 +1553,8 @@
     "20": {
       "name": "Nunu & Willump",
       "values": {
-        "aoe_damage": 3.0,
-        "single_target_damage": 2.5
+        "aoe_damage": 3.5,
+        "single_target_damage": 3.0
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -1635,7 +1635,7 @@
       "name": "Miss Fortune",
       "values": {
         "aoe_damage": 5.0,
-        "single_target_damage": 4.5
+        "single_target_damage": 4
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -1716,7 +1716,7 @@
       "name": "Ashe",
       "values": {
         "aoe_damage": 2.5,
-        "single_target_damage": 4.0
+        "single_target_damage": 4.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -1796,7 +1796,7 @@
     "23": {
       "name": "Tryndamere",
       "values": {
-        "aoe_damage": 2.0,
+        "aoe_damage": 1.5,
         "single_target_damage": 5.0
       },
       "proposed_values": {},
@@ -1877,8 +1877,8 @@
     "24": {
       "name": "Jax",
       "values": {
-        "aoe_damage": 2.0,
-        "single_target_damage": 5.0
+        "aoe_damage": 3.0,
+        "single_target_damage": 4
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -2364,7 +2364,7 @@
       "name": "Karthus",
       "values": {
         "aoe_damage": 5.0,
-        "single_target_damage": 4.5
+        "single_target_damage": 4.0
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -2444,8 +2444,8 @@
     "31": {
       "name": "Cho'Gath",
       "values": {
-        "aoe_damage": 3.0,
-        "single_target_damage": 3.5
+        "aoe_damage": 2.0,
+        "single_target_damage": 4.0
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -2606,8 +2606,8 @@
     "33": {
       "name": "Rammus",
       "values": {
-        "aoe_damage": 2.0,
-        "single_target_damage": 2.5
+        "aoe_damage": 1.5,
+        "single_target_damage": 3.0
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -2688,7 +2688,7 @@
       "name": "Anivia",
       "values": {
         "aoe_damage": 4.5,
-        "single_target_damage": 4.0
+        "single_target_damage": 3.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -2849,8 +2849,8 @@
     "36": {
       "name": "Dr. Mundo",
       "values": {
-        "aoe_damage": 2.5,
-        "single_target_damage": 3.0
+        "aoe_damage": 2,
+        "single_target_damage": 3.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -2931,7 +2931,7 @@
       "name": "Sona",
       "values": {
         "aoe_damage": 1.5,
-        "single_target_damage": 1.5
+        "single_target_damage": 2
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -3011,7 +3011,7 @@
     "38": {
       "name": "Kassadin",
       "values": {
-        "aoe_damage": 2.5,
+        "aoe_damage": 3,
         "single_target_damage": 4.5
       },
       "proposed_values": {},
@@ -3335,8 +3335,8 @@
     "42": {
       "name": "Corki",
       "values": {
-        "aoe_damage": 4.0,
-        "single_target_damage": 4.0
+        "aoe_damage": 3.5,
+        "single_target_damage": 4.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -3580,8 +3580,8 @@
     "45": {
       "name": "Veigar",
       "values": {
-        "aoe_damage": 4.0,
-        "single_target_damage": 4.5
+        "aoe_damage": 3.5,
+        "single_target_damage": 5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -3742,7 +3742,7 @@
     "50": {
       "name": "Swain",
       "values": {
-        "aoe_damage": 4.0,
+        "aoe_damage": 4.5,
         "single_target_damage": 3.0
       },
       "proposed_values": {},
@@ -3824,7 +3824,7 @@
       "name": "Caitlyn",
       "values": {
         "aoe_damage": 2.5,
-        "single_target_damage": 4.5
+        "single_target_damage": 5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -3985,7 +3985,7 @@
     "54": {
       "name": "Malphite",
       "values": {
-        "aoe_damage": 3.0,
+        "aoe_damage": 3.5,
         "single_target_damage": 2.5
       },
       "proposed_values": {},
@@ -4147,7 +4147,7 @@
     "56": {
       "name": "Nocturne",
       "values": {
-        "aoe_damage": 2.5,
+        "aoe_damage": 2,
         "single_target_damage": 4.5
       },
       "proposed_values": {},
@@ -4228,8 +4228,8 @@
     "57": {
       "name": "Maokai",
       "values": {
-        "aoe_damage": 2.5,
-        "single_target_damage": 2.0
+        "aoe_damage": 3.0,
+        "single_target_damage": 2.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -4309,7 +4309,7 @@
     "58": {
       "name": "Renekton",
       "values": {
-        "aoe_damage": 3.0,
+        "aoe_damage": 3.5,
         "single_target_damage": 4.0
       },
       "proposed_values": {},
@@ -4390,8 +4390,8 @@
     "59": {
       "name": "Jarvan IV",
       "values": {
-        "aoe_damage": 3.0,
-        "single_target_damage": 3.5
+        "aoe_damage": 3.5,
+        "single_target_damage": 3
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -4636,7 +4636,7 @@
       "name": "Wukong",
       "values": {
         "aoe_damage": 3.5,
-        "single_target_damage": 4.0
+        "single_target_damage": 3.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -4717,7 +4717,7 @@
       "name": "Brand",
       "values": {
         "aoe_damage": 5.0,
-        "single_target_damage": 4.0
+        "single_target_damage": 3.0
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -4960,7 +4960,7 @@
       "name": "Rumble",
       "values": {
         "aoe_damage": 5.0,
-        "single_target_damage": 4.0
+        "single_target_damage": 3.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -5203,7 +5203,7 @@
       "name": "Heimerdinger",
       "values": {
         "aoe_damage": 4.0,
-        "single_target_damage": 4.0
+        "single_target_damage": 3.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -5283,8 +5283,8 @@
     "75": {
       "name": "Nasus",
       "values": {
-        "aoe_damage": 2.0,
-        "single_target_damage": 5.0
+        "aoe_damage": 1.5,
+        "single_target_damage": 4.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -5448,7 +5448,7 @@
       "name": "Udyr",
       "values": {
         "aoe_damage": 3.5,
-        "single_target_damage": 4.0
+        "single_target_damage": 3
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -5541,7 +5541,7 @@
       "name": "Poppy",
       "values": {
         "aoe_damage": 2.5,
-        "single_target_damage": 2.5
+        "single_target_damage": 3
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -5621,7 +5621,7 @@
     "79": {
       "name": "Gragas",
       "values": {
-        "aoe_damage": 3.5,
+        "aoe_damage": 4,
         "single_target_damage": 3.5
       },
       "proposed_values": {},
@@ -5783,7 +5783,7 @@
     "81": {
       "name": "Ezreal",
       "values": {
-        "aoe_damage": 3.0,
+        "aoe_damage": 2.5,
         "single_target_damage": 4.5
       },
       "proposed_values": {},
@@ -5864,7 +5864,7 @@
     "82": {
       "name": "Mordekaiser",
       "values": {
-        "aoe_damage": 4.0,
+        "aoe_damage": 3.0,
         "single_target_damage": 4.5
       },
       "proposed_values": {},
@@ -6027,7 +6027,7 @@
       "name": "Akali",
       "values": {
         "aoe_damage": 3.0,
-        "single_target_damage": 4.5
+        "single_target_damage": 5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -6107,7 +6107,7 @@
     "85": {
       "name": "Kennen",
       "values": {
-        "aoe_damage": 4.5,
+        "aoe_damage": 5,
         "single_target_damage": 3.5
       },
       "proposed_values": {},
@@ -6269,7 +6269,7 @@
     "89": {
       "name": "Leona",
       "values": {
-        "aoe_damage": 1.5,
+        "aoe_damage": 2,
         "single_target_damage": 1.5
       },
       "proposed_values": {},
@@ -6351,7 +6351,7 @@
       "name": "Malzahar",
       "values": {
         "aoe_damage": 2.5,
-        "single_target_damage": 4.5
+        "single_target_damage": 4
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -6836,8 +6836,8 @@
     "101": {
       "name": "Xerath",
       "values": {
-        "aoe_damage": 4.5,
-        "single_target_damage": 3.5
+        "aoe_damage": 4,
+        "single_target_damage": 4
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -6917,7 +6917,7 @@
     "102": {
       "name": "Shyvana",
       "values": {
-        "aoe_damage": 4.0,
+        "aoe_damage": 3.5,
         "single_target_damage": 4.0
       },
       "proposed_values": {},
@@ -6998,8 +6998,8 @@
     "103": {
       "name": "Ahri",
       "values": {
-        "aoe_damage": 3.5,
-        "single_target_damage": 4.0
+        "aoe_damage": 3,
+        "single_target_damage": 4.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -7079,7 +7079,7 @@
     "104": {
       "name": "Graves",
       "values": {
-        "aoe_damage": 4.0,
+        "aoe_damage": 2.5,
         "single_target_damage": 4.5
       },
       "proposed_values": {},
@@ -7322,7 +7322,7 @@
     "107": {
       "name": "Rengar",
       "values": {
-        "aoe_damage": 2.5,
+        "aoe_damage": 1.5,
         "single_target_damage": 5.0
       },
       "proposed_values": {},
@@ -7403,7 +7403,7 @@
     "110": {
       "name": "Varus",
       "values": {
-        "aoe_damage": 3.5,
+        "aoe_damage": 3,
         "single_target_damage": 4.5
       },
       "proposed_values": {},
@@ -8052,7 +8052,7 @@
       "name": "Hecarim",
       "values": {
         "aoe_damage": 4.0,
-        "single_target_damage": 4.0
+        "single_target_damage": 3.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -8132,7 +8132,7 @@
     "121": {
       "name": "Kha'Zix",
       "values": {
-        "aoe_damage": 2.0,
+        "aoe_damage": 1.5,
         "single_target_damage": 5.0
       },
       "proposed_values": {},
@@ -8459,7 +8459,7 @@
       "name": "Diana",
       "values": {
         "aoe_damage": 4.5,
-        "single_target_damage": 4.0
+        "single_target_damage": 3.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -8701,8 +8701,8 @@
     "136": {
       "name": "Aurelion Sol",
       "values": {
-        "aoe_damage": 4.5,
-        "single_target_damage": 4.0
+        "aoe_damage": 4,
+        "single_target_damage": 3.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -8863,7 +8863,7 @@
     "142": {
       "name": "Zoe",
       "values": {
-        "aoe_damage": 2.0,
+        "aoe_damage": 1.5,
         "single_target_damage": 5.0
       },
       "proposed_values": {},
@@ -8944,8 +8944,8 @@
     "143": {
       "name": "Zyra",
       "values": {
-        "aoe_damage": 4.0,
-        "single_target_damage": 3.0
+        "aoe_damage": 4.5,
+        "single_target_damage": 2.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -9025,7 +9025,7 @@
     "145": {
       "name": "Kai'Sa",
       "values": {
-        "aoe_damage": 2.5,
+        "aoe_damage": 2,
         "single_target_damage": 5.0
       },
       "proposed_values": {},
@@ -9107,7 +9107,7 @@
       "name": "Seraphine",
       "values": {
         "aoe_damage": 4.0,
-        "single_target_damage": 2.5
+        "single_target_damage": 2
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -9268,8 +9268,8 @@
     "154": {
       "name": "Zac",
       "values": {
-        "aoe_damage": 2.5,
-        "single_target_damage": 2.5
+        "aoe_damage": 3,
+        "single_target_damage": 2.0
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -9431,7 +9431,7 @@
       "name": "Vel'Koz",
       "values": {
         "aoe_damage": 4.5,
-        "single_target_damage": 4.0
+        "single_target_damage": 3.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -9511,7 +9511,7 @@
     "163": {
       "name": "Taliyah",
       "values": {
-        "aoe_damage": 4.0,
+        "aoe_damage": 3.5,
         "single_target_damage": 4.0
       },
       "proposed_values": {},
@@ -9916,7 +9916,7 @@
     "202": {
       "name": "Jhin",
       "values": {
-        "aoe_damage": 3.0,
+        "aoe_damage": 2.5,
         "single_target_damage": 4.5
       },
       "proposed_values": {},
@@ -10240,8 +10240,8 @@
     "223": {
       "name": "Tahm Kench",
       "values": {
-        "aoe_damage": 2.0,
-        "single_target_damage": 3.0
+        "aoe_damage": 2.5,
+        "single_target_damage": 3.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -10321,7 +10321,7 @@
     "233": {
       "name": "Briar",
       "values": {
-        "aoe_damage": 3.0,
+        "aoe_damage": 2.5,
         "single_target_damage": 4.5
       },
       "proposed_values": {},
@@ -10484,7 +10484,7 @@
       "name": "Senna",
       "values": {
         "aoe_damage": 3.0,
-        "single_target_damage": 3.5
+        "single_target_damage": 4
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -10807,8 +10807,8 @@
     "245": {
       "name": "Ekko",
       "values": {
-        "aoe_damage": 4.0,
-        "single_target_damage": 4.5
+        "aoe_damage": 3.5,
+        "single_target_damage": 5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -11539,7 +11539,7 @@
       "name": "Illaoi",
       "values": {
         "aoe_damage": 4.5,
-        "single_target_damage": 4.0
+        "single_target_damage": 3.5
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -11620,7 +11620,7 @@
       "name": "Rek'Sai",
       "values": {
         "aoe_damage": 2.5,
-        "single_target_damage": 4.5
+        "single_target_damage": 4
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -12105,7 +12105,7 @@
     "516": {
       "name": "Ornn",
       "values": {
-        "aoe_damage": 2.5,
+        "aoe_damage": 3.5,
         "single_target_damage": 2.5
       },
       "proposed_values": {},
@@ -12348,8 +12348,8 @@
     "523": {
       "name": "Aphelios",
       "values": {
-        "aoe_damage": 4.5,
-        "single_target_damage": 4
+        "aoe_damage": 4,
+        "single_target_damage": 4.5
       },
       "proposed_values": {},
       "status": "user_confirmed",
@@ -12517,7 +12517,7 @@
       "name": "Pyke",
       "values": {
         "aoe_damage": 1.5,
-        "single_target_damage": 3.5
+        "single_target_damage": 3
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -12759,8 +12759,8 @@
     "799": {
       "name": "Ambessa",
       "values": {
-        "aoe_damage": 4.0,
-        "single_target_damage": 4.5
+        "aoe_damage": 4.5,
+        "single_target_damage": 4
       },
       "proposed_values": {},
       "status": "ability_review",
@@ -13245,7 +13245,7 @@
     "887": {
       "name": "Gwen",
       "values": {
-        "aoe_damage": 3.5,
+        "aoe_damage": 4,
         "single_target_damage": 5.0
       },
       "proposed_values": {},
@@ -13326,7 +13326,7 @@
     "888": {
       "name": "Renata Glasc",
       "values": {
-        "aoe_damage": 1.5,
+        "aoe_damage": 3,
         "single_target_damage": 1.5
       },
       "proposed_values": {},
@@ -13732,7 +13732,7 @@
       "name": "Milio",
       "values": {
         "aoe_damage": 1.0,
-        "single_target_damage": 1.0
+        "single_target_damage": 1.5
       },
       "proposed_values": {},
       "status": "ability_review",

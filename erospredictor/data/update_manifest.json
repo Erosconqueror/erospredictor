@@ -1,13 +1,13 @@
 {
-  "completed_at": "2026-11-11T11:25:08.282510+00:00",
+  "completed_at": "2026-11-19T14:08:13.944545+00:00",
   "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4",
   "plan": {
     "patches": [
-      "16.18",
       "16.19",
       "16.20",
       "16.21",
-      "16.22"
+      "16.22",
+      "16.23"
     ],
     "region": null,
     "continent": "europe",
@@ -44,26 +44,26 @@
   "collection": {},
   "excluded_records": {},
   "available_matches": {
-    "GOLD": 157142,
-    "CHALLENGER": 15200,
-    "GRANDMASTER": 34160,
-    "MASTER": 75133,
-    "DIAMOND": 60000,
-    "EMERALD": 88809,
-    "PLATINUM": 116045,
-    "SILVER": 126413,
-    "BRONZE": 34477,
-    "IRON": 24671
+    "DIAMOND": 64800,
+    "SILVER": 136000,
+    "EMERALD": 94937,
+    "PLATINUM": 125196,
+    "GOLD": 169786,
+    "IRON": 25566,
+    "BRONZE": 35323,
+    "GRANDMASTER": 36450,
+    "MASTER": 81000,
+    "CHALLENGER": 16200
   },
   "champion_count": 173,
-  "champion_catalog_version": "16.22.1",
+  "champion_catalog_version": "16.23.1",
   "champion_role_distribution": {
     "patches": [
-      "16.18",
       "16.19",
       "16.20",
       "16.21",
-      "16.22"
+      "16.22",
+      "16.23"
     ],
     "region": null,
     "tiers": [
@@ -79,163 +79,221 @@
       "IRON"
     ],
     "source": "training_snapshot",
-    "matches": 732050,
+    "matches": 785258,
     "excluded_records": {},
     "preserved_tiers": []
   },
   "training_patch_counts": {
-    "16.20": 176778,
-    "16.21": 211606,
-    "16.19": 167587,
-    "16.18": 153807,
-    "16.22": 22272
+    "16.21": 255596,
+    "16.19": 205366,
+    "16.20": 217753,
+    "16.22": 101596,
+    "16.23": 4947
   },
   "results": {
     "CHALLENGER": {
-      "matches": 15200,
+      "matches": 16200,
       "qa": {
         "roleweighted": {
-          "golden_pass_fraction": 0.5340909090909091,
+          "golden_pass_fraction": 0.5606060606060606,
           "fallback": false,
           "status": "success",
           "epochs_trained": 16,
-          "best_loss": 0.6063171205552,
+          "best_loss": 0.5842044809580217,
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           }
         },
         "roleaware": {
-          "golden_pass_fraction": 0.4696969696969697,
-          "fallback": false,
-          "status": "success",
-          "epochs_trained": 17,
-          "best_loss": 0.6042517725182207,
-          "patch_weights": {
-            "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
-          }
-        },
-        "gnn": {
-          "golden_pass_fraction": 0.45075757575757575,
-          "fallback": false,
-          "status": "success",
-          "epochs_trained": 20,
-          "best_loss": 0.6015582469733138,
-          "interaction_prior": "9785b9ccfc038dbd9067370975f03f95a7339d03dca7c0bc1b717aa2227104cd",
-          "interaction_policy": "training-only-role-priors-v1",
-          "patch_weights": {
-            "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
-          },
-          "interaction_fingerprint": "90b34f23b1307974cbae3c4172c6534a9a00f7604c5580fc634305351f163542"
-        }
-      },
-      "ensemble_weights": {
-        "statistical": 0.21794871794871795,
-        "roleweighted": 0.3034188034188034,
-        "roleaware": 0.2606837606837607,
-        "gnn": 0.21794871794871795
-      },
-      "interaction_fingerprint": "90b34f23b1307974cbae3c4172c6534a9a00f7604c5580fc634305351f163542",
-      "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4"
-    },
-    "GRANDMASTER": {
-      "matches": 34160,
-      "qa": {
-        "roleweighted": {
           "golden_pass_fraction": 0.5151515151515151,
           "fallback": false,
           "status": "success",
           "epochs_trained": 17,
-          "best_loss": 0.6042656825279569,
+          "best_loss": 0.5865333585643474,
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
-          }
-        },
-        "roleaware": {
-          "golden_pass_fraction": 0.3977272727272727,
-          "fallback": false,
-          "status": "success",
-          "epochs_trained": 16,
-          "best_loss": 0.6026092927152644,
-          "patch_weights": {
-            "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           }
         },
         "gnn": {
-          "golden_pass_fraction": 0.42045454545454547,
+          "golden_pass_fraction": 0.3181818181818182,
           "fallback": false,
           "status": "success",
-          "epochs_trained": 20,
-          "best_loss": 0.6027476784775352,
-          "interaction_prior": "196df406ba36a837b9377612bca1dee505d0e6112e4bcee7be847f3b0eb8affb",
+          "epochs_trained": 26,
+          "best_loss": 0.5832882288797402,
+          "interaction_prior": "f3fab88f0aa4cbde6029482bcbe5057a09f76ede320e31d507499c0741d2228c",
           "interaction_policy": "training-only-role-priors-v1",
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           },
-          "interaction_fingerprint": "1e51e9734e3da51f2d4d2c415bbd632a4416b882b347490d3d4e7c5a1284017c"
+          "interaction_fingerprint": "e41283b0ac0378f8b6fc37a42ad610fe5048134c36c0a80da3822419d9633e28"
         }
       },
       "ensemble_weights": {
-        "statistical": 0.16,
-        "roleweighted": 0.4817857142857143,
-        "roleaware": 0.08,
-        "gnn": 0.2782142857142857
+        "statistical": 0.24196721311475408,
+        "roleweighted": 0.12,
+        "roleaware": 0.4780327868852459,
+        "gnn": 0.16
       },
-      "interaction_fingerprint": "1e51e9734e3da51f2d4d2c415bbd632a4416b882b347490d3d4e7c5a1284017c",
+      "interaction_fingerprint": "e41283b0ac0378f8b6fc37a42ad610fe5048134c36c0a80da3822419d9633e28",
       "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4"
     },
-    "MASTER": {
-      "matches": 75133,
+    "GRANDMASTER": {
+      "matches": 36450,
       "qa": {
         "roleweighted": {
-          "golden_pass_fraction": 0.4166666666666667,
+          "golden_pass_fraction": 0.3787878787878788,
           "fallback": false,
           "status": "success",
-          "epochs_trained": 15,
-          "best_loss": 0.6063891917290596,
+          "epochs_trained": 16,
+          "best_loss": 0.5739126698879221,
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           }
         },
         "roleaware": {
-          "golden_pass_fraction": 0.3977272727272727,
+          "golden_pass_fraction": 0.38636363636363635,
+          "fallback": false,
+          "status": "success",
+          "epochs_trained": 16,
+          "best_loss": 0.5761235129645168,
+          "patch_weights": {
+            "16.23": 1.0,
+            "16.22": 1.0,
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
+          }
+        },
+        "gnn": {
+          "golden_pass_fraction": 0.2689393939393939,
+          "fallback": false,
+          "status": "success",
+          "epochs_trained": 18,
+          "best_loss": 0.5755478784380627,
+          "interaction_prior": "dd0ba17c788363c013b5d435aac4bf6ef0ddbe789db274e1b1d34fea55141347",
+          "interaction_policy": "training-only-role-priors-v1",
+          "patch_weights": {
+            "16.23": 1.0,
+            "16.22": 1.0,
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
+          },
+          "interaction_fingerprint": "9835de60f3f1b5bd2462831dbd6cefa00a898b82969441ffc7438bd5e9493fc7"
+        }
+      },
+      "ensemble_weights": {
+        "statistical": 0.2907692307692308,
+        "roleweighted": 0.12,
+        "roleaware": 0.4292307692307692,
+        "gnn": 0.16
+      },
+      "interaction_fingerprint": "9835de60f3f1b5bd2462831dbd6cefa00a898b82969441ffc7438bd5e9493fc7",
+      "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4"
+    },
+    "MASTER": {
+      "matches": 81000,
+      "qa": {
+        "roleweighted": {
+          "golden_pass_fraction": 0.5189393939393939,
           "fallback": false,
           "status": "success",
           "epochs_trained": 15,
-          "best_loss": 0.6065565690063024,
+          "best_loss": 0.5790002109699043,
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
+          }
+        },
+        "roleaware": {
+          "golden_pass_fraction": 0.32196969696969696,
+          "fallback": false,
+          "status": "success",
+          "epochs_trained": 15,
+          "best_loss": 0.5780683737993241,
+          "patch_weights": {
+            "16.23": 1.0,
+            "16.22": 1.0,
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
+          }
+        },
+        "gnn": {
+          "golden_pass_fraction": 0.32575757575757575,
+          "fallback": false,
+          "status": "success",
+          "epochs_trained": 15,
+          "best_loss": 0.5795622543052391,
+          "interaction_prior": "70049a7fb689387b0f62883bf0af3a0d45605d1d961f51514a5c94bf9aff4eee",
+          "interaction_policy": "training-only-role-priors-v1",
+          "patch_weights": {
+            "16.23": 1.0,
+            "16.22": 1.0,
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
+          },
+          "interaction_fingerprint": "4657cb056991a7f2cb93de365a029b8bc28646183aeaebe7e06a2cc62414a5fd"
+        }
+      },
+      "ensemble_weights": {
+        "statistical": 0.42976744186046506,
+        "roleweighted": 0.12,
+        "roleaware": 0.22511627906976742,
+        "gnn": 0.22511627906976742
+      },
+      "interaction_fingerprint": "4657cb056991a7f2cb93de365a029b8bc28646183aeaebe7e06a2cc62414a5fd",
+      "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4"
+    },
+    "DIAMOND": {
+      "matches": 64800,
+      "qa": {
+        "roleweighted": {
+          "golden_pass_fraction": 0.3181818181818182,
+          "fallback": false,
+          "status": "success",
+          "epochs_trained": 15,
+          "best_loss": 0.5664542604858677,
+          "patch_weights": {
+            "16.23": 1.0,
+            "16.22": 1.0,
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
+          }
+        },
+        "roleaware": {
+          "golden_pass_fraction": 0.36742424242424243,
+          "fallback": false,
+          "status": "success",
+          "epochs_trained": 15,
+          "best_loss": 0.5663990138535514,
+          "patch_weights": {
+            "16.23": 1.0,
+            "16.22": 1.0,
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           }
         },
         "gnn": {
@@ -243,289 +301,231 @@
           "fallback": false,
           "status": "success",
           "epochs_trained": 15,
-          "best_loss": 0.607660832551702,
-          "interaction_prior": "0abd7a4aa0f73e3590998edd6d2fdf2a2153cfaa07fb6266c728ac218778fd08",
+          "best_loss": 0.5664430326885648,
+          "interaction_prior": "7a196b1757fce7d006440fe0eea04f710b28ba15ec1c09438d588868e283f5ad",
           "interaction_policy": "training-only-role-priors-v1",
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           },
-          "interaction_fingerprint": "d021a89d800688b729bed2be6619ccbe64d14bcc415d06835e393b052fc99b30"
+          "interaction_fingerprint": "3c01b8b38412129f6728a75bf2e02f1965a91f6329281ff73f6220f0e8e9ef9d"
         }
       },
       "ensemble_weights": {
-        "statistical": 0.27999999999999997,
-        "roleweighted": 0.3482926829268293,
-        "roleaware": 0.21170731707317075,
+        "statistical": 0.47612903225806447,
+        "roleweighted": 0.12,
+        "roleaware": 0.2438709677419355,
         "gnn": 0.16
       },
-      "interaction_fingerprint": "d021a89d800688b729bed2be6619ccbe64d14bcc415d06835e393b052fc99b30",
+      "interaction_fingerprint": "3c01b8b38412129f6728a75bf2e02f1965a91f6329281ff73f6220f0e8e9ef9d",
       "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4"
     },
-    "DIAMOND": {
-      "matches": 60000,
+    "EMERALD": {
+      "matches": 94937,
       "qa": {
         "roleweighted": {
-          "golden_pass_fraction": 0.39015151515151514,
+          "golden_pass_fraction": 0.5606060606060606,
           "fallback": false,
           "status": "success",
           "epochs_trained": 15,
-          "best_loss": 0.5822548943459988,
+          "best_loss": 0.5174664041784669,
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           }
         },
         "roleaware": {
+          "golden_pass_fraction": 0.42803030303030304,
+          "fallback": false,
+          "status": "success",
+          "epochs_trained": 15,
+          "best_loss": 0.5168912758374908,
+          "patch_weights": {
+            "16.23": 1.0,
+            "16.22": 1.0,
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
+          }
+        },
+        "gnn": {
+          "golden_pass_fraction": 0.3560606060606061,
+          "fallback": false,
+          "status": "success",
+          "epochs_trained": 15,
+          "best_loss": 0.5178514866490634,
+          "interaction_prior": "6366a80e853677133e05eb3fbe86396ee283212982cf7250fbcb4eec7cbb4011",
+          "interaction_policy": "training-only-role-priors-v1",
+          "patch_weights": {
+            "16.23": 1.0,
+            "16.22": 1.0,
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
+          },
+          "interaction_fingerprint": "c777edc8f5339c7eafcd3acdf3b8866771d80f8e9860479bec4d8f5972837ddb"
+        }
+      },
+      "ensemble_weights": {
+        "statistical": 0.2438709677419355,
+        "roleweighted": 0.12,
+        "roleaware": 0.47612903225806447,
+        "gnn": 0.16
+      },
+      "interaction_fingerprint": "c777edc8f5339c7eafcd3acdf3b8866771d80f8e9860479bec4d8f5972837ddb",
+      "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4"
+    },
+    "PLATINUM": {
+      "matches": 125196,
+      "qa": {
+        "roleweighted": {
+          "golden_pass_fraction": 0.45454545454545453,
+          "fallback": false,
+          "status": "success",
+          "epochs_trained": 15,
+          "best_loss": 0.4913299785633619,
+          "patch_weights": {
+            "16.23": 1.0,
+            "16.22": 1.0,
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
+          }
+        },
+        "roleaware": {
+          "golden_pass_fraction": 0.4583333333333333,
+          "fallback": false,
+          "status": "success",
+          "epochs_trained": 15,
+          "best_loss": 0.4911479681279171,
+          "patch_weights": {
+            "16.23": 1.0,
+            "16.22": 1.0,
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
+          }
+        },
+        "gnn": {
           "golden_pass_fraction": 0.375,
           "fallback": false,
           "status": "success",
           "epochs_trained": 15,
-          "best_loss": 0.5816753578806917,
-          "patch_weights": {
-            "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
-          }
-        },
-        "gnn": {
-          "golden_pass_fraction": 0.3560606060606061,
-          "fallback": false,
-          "status": "success",
-          "epochs_trained": 15,
-          "best_loss": 0.5807417095502218,
-          "interaction_prior": "36674aa9367aba39146fc1a0acaa9e3fcff47259af254c9cb42ad546f1b4da4c",
+          "best_loss": 0.4919847312972037,
+          "interaction_prior": "855d0c2d7469faf6b1544a8dceccc7f17f930880e948c9917d713f1948b49beb",
           "interaction_policy": "training-only-role-priors-v1",
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           },
-          "interaction_fingerprint": "b2eb21a8c04c6fbe94b6f222806ee1231034c796aebcc70a72bb44fa7baac0c3"
+          "interaction_fingerprint": "04ce59a70c255f2efa78a8ee79aeb3c43cdfb727cb5b96a9d71704e702a3b184"
         }
       },
       "ensemble_weights": {
-        "statistical": 0.27999999999999997,
-        "roleweighted": 0.1896774193548387,
-        "roleaware": 0.3703225806451612,
-        "gnn": 0.16
+        "statistical": 0.2933333333333334,
+        "roleweighted": 0.12,
+        "roleaware": 0.3879569892473118,
+        "gnn": 0.19870967741935486
       },
-      "interaction_fingerprint": "b2eb21a8c04c6fbe94b6f222806ee1231034c796aebcc70a72bb44fa7baac0c3",
-      "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4"
-    },
-    "EMERALD": {
-      "matches": 88809,
-      "qa": {
-        "roleweighted": {
-          "golden_pass_fraction": 0.4128787878787879,
-          "fallback": false,
-          "status": "success",
-          "epochs_trained": 15,
-          "best_loss": 0.5309521901695439,
-          "patch_weights": {
-            "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
-          }
-        },
-        "roleaware": {
-          "golden_pass_fraction": 0.44696969696969696,
-          "fallback": false,
-          "status": "success",
-          "epochs_trained": 15,
-          "best_loss": 0.5309782497742968,
-          "patch_weights": {
-            "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
-          }
-        },
-        "gnn": {
-          "golden_pass_fraction": 0.3143939393939394,
-          "fallback": false,
-          "status": "success",
-          "epochs_trained": 15,
-          "best_loss": 0.5313540645315803,
-          "interaction_prior": "89a628bc127175ae6f43924359b1556541d26f8fc674341185a4b719594b0e88",
-          "interaction_policy": "training-only-role-priors-v1",
-          "patch_weights": {
-            "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
-          },
-          "interaction_fingerprint": "c05b55a3d1599203c754e6a9745a5b81f1b8ee65f5047aec3d345df3912d0ee0"
-        }
-      },
-      "ensemble_weights": {
-        "statistical": 0.21253012048192774,
-        "roleweighted": 0.41493975903614455,
-        "roleaware": 0.21253012048192774,
-        "gnn": 0.16
-      },
-      "interaction_fingerprint": "c05b55a3d1599203c754e6a9745a5b81f1b8ee65f5047aec3d345df3912d0ee0",
-      "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4"
-    },
-    "PLATINUM": {
-      "matches": 116045,
-      "qa": {
-        "roleweighted": {
-          "golden_pass_fraction": 0.4431818181818182,
-          "fallback": false,
-          "status": "success",
-          "epochs_trained": 15,
-          "best_loss": 0.510580506283138,
-          "patch_weights": {
-            "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
-          }
-        },
-        "roleaware": {
-          "golden_pass_fraction": 0.5151515151515151,
-          "fallback": false,
-          "status": "success",
-          "epochs_trained": 15,
-          "best_loss": 0.5111013644692036,
-          "patch_weights": {
-            "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
-          }
-        },
-        "gnn": {
-          "golden_pass_fraction": 0.3560606060606061,
-          "fallback": false,
-          "status": "success",
-          "epochs_trained": 15,
-          "best_loss": 0.5121822505309749,
-          "interaction_prior": "b618464eeae3483e4f3e2489cdd6dbe823f1e30c9a4c12a563757632ac9d741b",
-          "interaction_policy": "training-only-role-priors-v1",
-          "patch_weights": {
-            "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
-          },
-          "interaction_fingerprint": "2c51104ba346777f98acfdd07d5619e6b978ded605bc97694ad6c9d4ba7e0ca2"
-        }
-      },
-      "ensemble_weights": {
-        "statistical": 0.16,
-        "roleweighted": 0.2842622950819672,
-        "roleaware": 0.3957377049180328,
-        "gnn": 0.16
-      },
-      "interaction_fingerprint": "2c51104ba346777f98acfdd07d5619e6b978ded605bc97694ad6c9d4ba7e0ca2",
+      "interaction_fingerprint": "04ce59a70c255f2efa78a8ee79aeb3c43cdfb727cb5b96a9d71704e702a3b184",
       "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4"
     },
     "GOLD": {
-      "matches": 157142,
-      "qa": {
-        "roleweighted": {
-          "golden_pass_fraction": 0.5265151515151515,
-          "fallback": false,
-          "status": "success",
-          "epochs_trained": 15,
-          "best_loss": 0.451477071396704,
-          "patch_weights": {
-            "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
-          }
-        },
-        "roleaware": {
-          "golden_pass_fraction": 0.5454545454545454,
-          "fallback": false,
-          "status": "success",
-          "epochs_trained": 15,
-          "best_loss": 0.45161192186259275,
-          "patch_weights": {
-            "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
-          }
-        },
-        "gnn": {
-          "golden_pass_fraction": 0.2878787878787879,
-          "fallback": false,
-          "status": "success",
-          "epochs_trained": 15,
-          "best_loss": 0.4531956465436679,
-          "interaction_prior": "8500aead7b6a97ece4d3f9bbed1b182132e2c96bc844f0051404517cd97117a0",
-          "interaction_policy": "training-only-role-priors-v1",
-          "patch_weights": {
-            "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
-          },
-          "interaction_fingerprint": "d77976be9ac25bdd7700b856dca78c2451de93663835f2bbe81eed545efe29ac"
-        }
-      },
-      "ensemble_weights": {
-        "statistical": 0.16,
-        "roleweighted": 0.38788732394366193,
-        "roleaware": 0.292112676056338,
-        "gnn": 0.16
-      },
-      "interaction_fingerprint": "d77976be9ac25bdd7700b856dca78c2451de93663835f2bbe81eed545efe29ac",
-      "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4"
-    },
-    "SILVER": {
-      "matches": 126413,
+      "matches": 169786,
       "qa": {
         "roleweighted": {
           "golden_pass_fraction": 0.4962121212121212,
           "fallback": false,
           "status": "success",
           "epochs_trained": 15,
-          "best_loss": 0.3005881359861552,
+          "best_loss": 0.4336209661922266,
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           }
         },
         "roleaware": {
-          "golden_pass_fraction": 0.6136363636363636,
+          "golden_pass_fraction": 0.5265151515151515,
           "fallback": false,
           "status": "success",
           "epochs_trained": 15,
-          "best_loss": 0.3008787023558825,
+          "best_loss": 0.4338019033693455,
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
+          }
+        },
+        "gnn": {
+          "golden_pass_fraction": 0.3181818181818182,
+          "fallback": false,
+          "status": "success",
+          "epochs_trained": 15,
+          "best_loss": 0.43521188368248104,
+          "interaction_prior": "e3d520e9dcbbd3e948c72535e80ef907310a1985dac0dde3a65f34354dce4713",
+          "interaction_policy": "training-only-role-priors-v1",
+          "patch_weights": {
+            "16.23": 1.0,
+            "16.22": 1.0,
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
+          },
+          "interaction_fingerprint": "49f0759bf0a5a1ca668d6952b16fec70ae4a611b1a0d826a5038e42293ff3153"
+        }
+      },
+      "ensemble_weights": {
+        "statistical": 0.17941747572815536,
+        "roleweighted": 0.12,
+        "roleaware": 0.5211650485436893,
+        "gnn": 0.17941747572815536
+      },
+      "interaction_fingerprint": "49f0759bf0a5a1ca668d6952b16fec70ae4a611b1a0d826a5038e42293ff3153",
+      "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4"
+    },
+    "SILVER": {
+      "matches": 136000,
+      "qa": {
+        "roleweighted": {
+          "golden_pass_fraction": 0.5606060606060606,
+          "fallback": false,
+          "status": "success",
+          "epochs_trained": 15,
+          "best_loss": 0.28890374950133263,
+          "patch_weights": {
+            "16.23": 1.0,
+            "16.22": 1.0,
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
+          }
+        },
+        "roleaware": {
+          "golden_pass_fraction": 0.5946969696969697,
+          "fallback": false,
+          "status": "success",
+          "epochs_trained": 15,
+          "best_loss": 0.2895609356903964,
+          "patch_weights": {
+            "16.23": 1.0,
+            "16.22": 1.0,
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           }
         },
         "gnn": {
@@ -533,200 +533,200 @@
           "fallback": false,
           "status": "success",
           "epochs_trained": 15,
-          "best_loss": 0.3022611225936696,
-          "interaction_prior": "bc0edbefbfbd53398015f2a46a83be3f33d702f448d64a55c4ce00434f470b6a",
+          "best_loss": 0.29048149133429807,
+          "interaction_prior": "5ac3906c3dab6e76fb8c2cad72f141417cf386072940747b93fe293518b6be49",
           "interaction_policy": "training-only-role-priors-v1",
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           },
-          "interaction_fingerprint": "2da93a91247f3a78caa15b52b7d0788347c86a9a1355543731600e92224e81b8"
+          "interaction_fingerprint": "99db6d6f42c36780694a61b02caafa3a0fb0ecaf631d9191f19d185ba6ef4a82"
         }
       },
       "ensemble_weights": {
-        "statistical": 0.22196891191709847,
-        "roleweighted": 0.26549222797927463,
-        "roleaware": 0.35253886010362695,
+        "statistical": 0.2889473684210526,
+        "roleweighted": 0.12,
+        "roleaware": 0.43105263157894735,
         "gnn": 0.16
       },
-      "interaction_fingerprint": "2da93a91247f3a78caa15b52b7d0788347c86a9a1355543731600e92224e81b8",
+      "interaction_fingerprint": "99db6d6f42c36780694a61b02caafa3a0fb0ecaf631d9191f19d185ba6ef4a82",
       "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4"
     },
     "BRONZE": {
-      "matches": 34477,
+      "matches": 35323,
       "qa": {
         "roleweighted": {
-          "golden_pass_fraction": 0.4810606060606061,
+          "golden_pass_fraction": 0.48863636363636365,
           "fallback": false,
           "status": "success",
           "epochs_trained": 16,
-          "best_loss": 0.242711921323677,
+          "best_loss": 0.23171944484654666,
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           }
         },
         "roleaware": {
-          "golden_pass_fraction": 0.5265151515151515,
+          "golden_pass_fraction": 0.42424242424242425,
           "fallback": false,
           "status": "success",
           "epochs_trained": 16,
-          "best_loss": 0.24181218537906532,
+          "best_loss": 0.23187192234644163,
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           }
         },
         "gnn": {
-          "golden_pass_fraction": 0.3712121212121212,
+          "golden_pass_fraction": 0.30303030303030304,
           "fallback": false,
           "status": "success",
-          "epochs_trained": 16,
-          "best_loss": 0.24210886951803384,
-          "interaction_prior": "4ec54a92daafabbb4df41c0501593097f20b73e0d5e86f350bb199644a118975",
+          "epochs_trained": 17,
+          "best_loss": 0.23202599002847854,
+          "interaction_prior": "e92f332ccd0dce7bd43939ce73a43ba2cab59589a9335a9f3a7059d23cf9a77f",
           "interaction_policy": "training-only-role-priors-v1",
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           },
-          "interaction_fingerprint": "30e11d7dac03c50deaf67f5c63d66465cf8a62215f706403c3909193a4e35ee8"
+          "interaction_fingerprint": "373c94dd806afa500032073c1262f814a0fe9e6bd6ecd45579f148aead5f8da4"
         }
       },
       "ensemble_weights": {
-        "statistical": 0.24763005780346825,
-        "roleweighted": 0.2961849710982659,
-        "roleaware": 0.2961849710982659,
+        "statistical": 0.3208695652173913,
+        "roleweighted": 0.12,
+        "roleaware": 0.3991304347826087,
         "gnn": 0.16
       },
-      "interaction_fingerprint": "30e11d7dac03c50deaf67f5c63d66465cf8a62215f706403c3909193a4e35ee8",
+      "interaction_fingerprint": "373c94dd806afa500032073c1262f814a0fe9e6bd6ecd45579f148aead5f8da4",
       "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4"
     },
     "IRON": {
-      "matches": 24671,
+      "matches": 25566,
       "qa": {
         "roleweighted": {
-          "golden_pass_fraction": 0.48484848484848486,
+          "golden_pass_fraction": 0.571969696969697,
           "fallback": false,
           "status": "success",
           "epochs_trained": 16,
-          "best_loss": 0.1814505583393366,
+          "best_loss": 0.1734842864452988,
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           }
         },
         "roleaware": {
-          "golden_pass_fraction": 0.45454545454545453,
+          "golden_pass_fraction": 0.5378787878787878,
           "fallback": false,
           "status": "success",
           "epochs_trained": 16,
-          "best_loss": 0.1823808793288085,
+          "best_loss": 0.17352425327144583,
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
-          }
-        },
-        "gnn": {
-          "golden_pass_fraction": 0.32575757575757575,
-          "fallback": false,
-          "status": "success",
-          "epochs_trained": 19,
-          "best_loss": 0.1817711900495352,
-          "interaction_prior": "ea65fbcb7b3c014ab382a28ee935d9905d641e3978c3fd749206a0f33a55314f",
-          "interaction_policy": "training-only-role-priors-v1",
-          "patch_weights": {
-            "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
-          },
-          "interaction_fingerprint": "dcf23c56f9eb8b408f787b22a7d25742918aea06008c33e4c3c6a4c59f51855c"
-        }
-      },
-      "ensemble_weights": {
-        "statistical": 0.21128834355828222,
-        "roleweighted": 0.31435582822085895,
-        "roleaware": 0.31435582822085895,
-        "gnn": 0.16
-      },
-      "interaction_fingerprint": "dcf23c56f9eb8b408f787b22a7d25742918aea06008c33e4c3c6a4c59f51855c",
-      "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4"
-    },
-    "MIXED": {
-      "matches": 732050,
-      "qa": {
-        "roleweighted": {
-          "golden_pass_fraction": 0.553030303030303,
-          "fallback": false,
-          "status": "success",
-          "epochs_trained": 15,
-          "best_loss": 0.46126988752933445,
-          "patch_weights": {
-            "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
-          }
-        },
-        "roleaware": {
-          "golden_pass_fraction": 0.7196969696969697,
-          "fallback": false,
-          "status": "success",
-          "epochs_trained": 15,
-          "best_loss": 0.4606278799087996,
-          "patch_weights": {
-            "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           }
         },
         "gnn": {
           "golden_pass_fraction": 0.2803030303030303,
           "fallback": false,
           "status": "success",
-          "epochs_trained": 15,
-          "best_loss": 0.4630118849205683,
-          "interaction_prior": "80038bb99bd8724b545dd996d8de651522630d991ed261ae11104056f3d63cd0",
+          "epochs_trained": 17,
+          "best_loss": 0.17402826490034778,
+          "interaction_prior": "3aeaefc099a74e0ca8c621080383c97c6a927255bf1ccc12225cc852af04ca27",
           "interaction_policy": "training-only-role-priors-v1",
           "patch_weights": {
+            "16.23": 1.0,
             "16.22": 1.0,
-            "16.21": 1.0,
-            "16.20": 0.9,
-            "16.19": 0.8,
-            "16.18": 0.7
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
           },
-          "interaction_fingerprint": "98c06930f5cc8a0241fd6c129693ff3e45f436e2c8dbddfac56279b3a464bafe"
+          "interaction_fingerprint": "638f5c9fcc4daa2d1cee570b602719c20a4101d3f6e16583d33c798b991e0b5a"
+        }
+      },
+      "ensemble_weights": {
+        "statistical": 0.26357142857142857,
+        "roleweighted": 0.12,
+        "roleaware": 0.4564285714285714,
+        "gnn": 0.16
+      },
+      "interaction_fingerprint": "638f5c9fcc4daa2d1cee570b602719c20a4101d3f6e16583d33c798b991e0b5a",
+      "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4"
+    },
+    "MIXED": {
+      "matches": 785258,
+      "qa": {
+        "roleweighted": {
+          "golden_pass_fraction": 0.5113636363636364,
+          "fallback": false,
+          "status": "success",
+          "epochs_trained": 15,
+          "best_loss": 0.44413383271299883,
+          "patch_weights": {
+            "16.23": 1.0,
+            "16.22": 1.0,
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
+          }
+        },
+        "roleaware": {
+          "golden_pass_fraction": 0.6287878787878788,
+          "fallback": false,
+          "status": "success",
+          "epochs_trained": 15,
+          "best_loss": 0.4434346938218101,
+          "patch_weights": {
+            "16.23": 1.0,
+            "16.22": 1.0,
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
+          }
+        },
+        "gnn": {
+          "golden_pass_fraction": 0.3143939393939394,
+          "fallback": false,
+          "status": "success",
+          "epochs_trained": 15,
+          "best_loss": 0.4458738301971702,
+          "interaction_prior": "0a54d6b1f46ce49fdcf5e7cfbb2a4e602f1bff6ed999bc7de65408e32f323cf5",
+          "interaction_policy": "training-only-role-priors-v1",
+          "patch_weights": {
+            "16.23": 1.0,
+            "16.22": 1.0,
+            "16.21": 0.9,
+            "16.20": 0.8,
+            "16.19": 0.7
+          },
+          "interaction_fingerprint": "fbf366527cefe3e0d3da8421a4a6412dc48924a1c7cb51492cf275da747be7a1"
         }
       },
       "ensemble_weights": {
         "statistical": 0.16,
-        "roleweighted": 0.30263736263736263,
-        "roleaware": 0.37736263736263737,
+        "roleweighted": 0.12,
+        "roleaware": 0.5599999999999999,
         "gnn": 0.16
       },
-      "interaction_fingerprint": "98c06930f5cc8a0241fd6c129693ff3e45f436e2c8dbddfac56279b3a464bafe",
+      "interaction_fingerprint": "fbf366527cefe3e0d3da8421a4a6412dc48924a1c7cb51492cf275da747be7a1",
       "interaction_policy": "interaction-statistics-and-priors-stat-tier50-13-mixed100-25-v4"
     }
   }
